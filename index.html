@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>KEY114</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101722;color:#f4f6fb;font-family:system-ui,-apple-system,sans-serif}#frame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#101722;visibility:hidden}#frame.connected{visibility:visible}#loading{min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;padding:30px}#loading[hidden],#fallback[hidden]{display:none!important}h1{font-size:34px;margin:12px 0 4px;font-weight:900;letter-spacing:-1px}h1 span{color:#f7c948}.sub{color:#b9c9e2;font-size:15px;margin:0 0 24px}.ring{width:32px;height:32px;border:3px solid #26374e;border-top-color:#f7c948;border-radius:50%;margin:0 auto 15px;animation:spin .75s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#status{font-size:15px;color:#dce6f6}#fallback{display:inline-block;margin-top:18px;padding:12px 20px;border:1px solid #9fb4dd;border-radius:10px;text-decoration:none;color:#f4f6fb}@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+</style>
+</head>
+<body>
+<main id="loading" role="status">
+<div><h1>KEY<span>114</span></h1><p class="sub">전국24시 협력 네트워크</p><div class="ring" aria-hidden="true"></div><p id="status">화면을 연결하고 있습니다…</p><a id="fallback" hidden rel="noreferrer">직접 연결</a></div>
+</main>
+<iframe id="frame" title="KEY114 웹앱" referrerpolicy="no-referrer" allow="clipboard-write"></iframe>
+<script>
+'use strict';
+const base='https://script.google.com/macros/s/AKfycbyKIwg02M92Vk7dguACVryITJhoJYF2oTnuoVBc9gCAaxXJLAHrZ5_whOYZUglBFByf/exec';
+const origin='https://sunncho75-ctrl.github.io';
+const frame=document.getElementById('frame'),loading=document.getElementById('loading'),status=document.getElementById('status'),fallback=document.getElementById('fallback');
+function route(search){
+  const q=new URLSearchParams(search),out=new URLSearchParams();
+  const allowed=new Set(['a','q','d','j','r','p','n','install','app']);
+  for(const k of q.keys())if(!allowed.has(k)||q.getAll(k).length!==1)return null;
+  const keys=['d','j','r','q','a'].filter(k=>q.has(k));
+  if(keys.length>1)return null;
+  if(keys.length){
+    const k=keys[0],v=q.get(k);
+    if(k==='a'||k==='q'){if(v!=='1')return null;if(k==='q')out.set(k,'1');}
+    else {if(!/^[A-Za-z0-9]{1,64}$/.test(v||''))return null;out.set(k,v);}
+  }
+  for(const k of ['p','install','app'])if(q.has(k)){if(q.get(k)!=='1')return null;out.set(k,'1');}
+  if(q.has('n')){if(!/^[A-Za-z0-9_-]{1,80}$/.test(q.get('n')))return null;out.set('n',q.get('n'));}
+  return out;
+}
+function fromApp(e){
+  if(!e.source||!frame.contentWindow)return false;
+  let u;try{u=new URL(e.origin)}catch(_){return false;}
+  if(u.protocol!=='https:'||!(u.hostname==='script.google.com'||u.hostname.endsWith('.googleusercontent.com')))return false;
+  // HTML Service wraps the app in a nested sandbox. Confirm the sender is under our iframe.
+  let w=e.source;
+  try{for(let i=0;i<8;i++){if(w===frame.contentWindow)return true;const p=w.parent;if(!p||p===w||p===window)return false;w=p;}}catch(_){}
+  return false;
+}
+const q=route(location.search);
+if(window.top!==window.self||location.origin!==origin||!/^\/KEY114NET\/(?:index\.html)?$/.test(location.pathname)){
+  status.textContent='KEY114NET 공식 주소에서 직접 열어 주세요.';
+}else if(!q){
+  status.textContent='주소가 올바르지 않습니다. 받은 링크를 다시 확인해 주세요.';
+}else{
+  fallback.href=base+(q.toString()?'?'+q.toString():'');
+  q.set('embed','1');
+  let verified=false,appSource=null,appOrigin='';
+  window.addEventListener('message',e=>{
+    if(!fromApp(e))return;
+    const m=e.data;
+    if(m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
+      e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);
+      verified=true;appSource=e.source;appOrigin=e.origin;frame.classList.add('connected');loading.hidden=true;
+      return;
+    }
+    if(!verified||e.source!==appSource||e.origin!==appOrigin)return;
+    if(m&&typeof m==='object'&&typeof m.k114nav==='string'){
+      const next=route(m.k114nav);if(next&&next.has('d'))location.replace(location.pathname+'?'+next.toString());
+    }
+  });
+  frame.src=base+'?'+q.toString();
+  setTimeout(()=>{if(!verified){status.textContent='연결이 지연되고 있습니다. 잠시 기다리거나 직접 연결해 주세요.';fallback.hidden=false;}},12000);
+}
+</script>
+</body>
+</html>
