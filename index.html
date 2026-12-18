@@ -35,6 +35,17 @@
 #installbar[hidden],#guide[hidden],#setup[hidden]{display:none!important}
 #installbar button,#guide button,#setup button{background:#f7c948;color:#142338;border:0;border-radius:8px;padding:8px 14px;font:700 14px system-ui;cursor:pointer}
 #installbar .close,#guide .close{background:transparent;color:#e5edf8;padding:8px;font-weight:500}
+/* v17.4.7: readable install action in light/dark mobile browsers. */
+#installBtn,#installBtn:enabled,#installBtn:disabled,#installBtn:active,#installBtn:focus-visible,#installbar #installBtn{
+  background:#f7c948!important;color:#10264d!important;-webkit-text-fill-color:#10264d!important;
+  color-scheme:light;forced-color-adjust:none;text-shadow:none!important;opacity:1!important;
+  font:800 16px/1.25 system-ui,-apple-system,'Noto Sans KR','Malgun Gothic',sans-serif!important;
+  min-height:36px;min-width:100px;padding:7px 16px;border:1px solid #f7c948!important;
+  -webkit-appearance:none;appearance:none;
+}
+#installBtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#installBtn:disabled{cursor:wait}
+
 #frame.with-install{top:46px;height:calc(100% - 46px);height:calc(100dvh - 46px)}
 #guide{position:fixed;inset:0;z-index:5;background:#101722dd;display:grid;place-items:center;padding:18px}
 .guide-card{max-width:430px;width:100%;background:#1b2b44;border:1px solid #375279;border-radius:16px;padding:22px;text-align:left;box-shadow:0 15px 60px #0005}
