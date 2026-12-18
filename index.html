@@ -13,7 +13,23 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101722;color:#f4f6fb;font-family:system-ui,-apple-system,sans-serif}#frame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#101722;visibility:hidden}#frame.connected{visibility:visible}#loading{min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;padding:30px}#loading[hidden],#fallback[hidden]{display:none!important}h1{font-size:34px;margin:12px 0 4px;font-weight:900;letter-spacing:-1px}h1 span{color:#f7c948}.sub{color:#b9c9e2;font-size:15px;margin:0 0 24px}.ring{width:32px;height:32px;border:3px solid #26374e;border-top-color:#f7c948;border-radius:50%;margin:0 auto 15px;animation:spin .75s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#status{font-size:15px;color:#dce6f6}#fallback{display:inline-block;margin-top:18px;padding:12px 20px;border:1px solid #9fb4dd;border-radius:10px;text-decoration:none;color:#f4f6fb}@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0f2a5c;color:#f4f6fb;font-family:system-ui,-apple-system,sans-serif}#frame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#0f2a5c;visibility:hidden}#frame.connected{visibility:visible}
+#loading{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0f2a5c;color:#fff;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;transition:opacity .22s}
+#loading.out{opacity:0;pointer-events:none}
+#loading[hidden]{display:none!important}
+#loading .nm{font-size:22px;font-weight:800;letter-spacing:-.3px}
+#loading .nm b{color:#f7c948}
+#loading .what{font-size:15px;font-weight:600;opacity:.9}
+#loading .bar{width:180px;height:5px;border-radius:5px;background:#ffffff26;overflow:hidden}
+#loading .bar i{display:block;height:100%;width:40%;border-radius:5px;background:#f7c948;animation:k114SplashRun 1.2s ease-in-out infinite}
+#loading .slow{font-size:13px;opacity:0;transition:opacity .4s;text-align:center;line-height:1.6;max-width:280px;color:#dbe4f5;min-height:42px}
+#loading .slow.on{opacity:1}
+#loading .net{width:200px;height:253px;max-height:39vh;display:block;margin-bottom:-6px}
+#loading .retry{background:#fff;color:#0f2a5c;border:0;border-radius:10px;min-height:42px;padding:8px 20px;font-weight:700}
+@keyframes k114SplashRun{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){#loading,#loading .slow{transition:none}#loading .bar i{animation:none;width:100%}#loading .motion{display:none}}
+#loading{text-align:center;padding:14px;overflow:auto}#fallback[hidden]{display:none!important}#fallback{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}#loading.setup-mode .net,#loading.setup-mode .bar,#loading.setup-mode .slow{display:none}#loading.setup-mode{justify-content:center}#loading .slow{white-space:normal}
+
 
 #installbar{position:fixed;top:0;left:0;right:0;height:46px;background:#10264d;display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 10px;z-index:3;border-bottom:1px solid #314c77}
 #installbar[hidden],#guide[hidden],#setup[hidden]{display:none!important}
@@ -30,8 +46,17 @@
 </head>
 <body>
 <main id="loading" role="status">
-<div><h1>KEY<span>114</span></h1><p class="sub">전국24시 협력 네트워크</p><div class="ring" aria-hidden="true"></div><p id="status">화면을 연결하고 있습니다…</p><a id="fallback" hidden rel="noreferrer">직접 연결</a>
-<section id="setup" hidden><p>이 기기의 기사 전용 링크를 입력하거나 관리자 화면으로 연결하세요.</p><label for="myLink">기사 전용 링크</label><input id="myLink" type="url" autocomplete="off" placeholder="문자로 받은 KEY114NET 링크"><button id="openLink" type="button">기사 화면 열기</button><button id="openAdmin" type="button">관리자 화면</button></section></div>
+<svg class="net" viewBox="0 0 170 215" aria-hidden="true" focusable="false"><g stroke="#ffffff26" stroke-width="1"><line x1="62" y1="38" x2="48" y2="46"/><line x1="62" y1="38" x2="70" y2="56"/><line x1="48" y1="46" x2="70" y2="56"/><line x1="94" y1="30" x2="100" y2="58"/><line x1="94" y1="30" x2="126" y2="36"/><line x1="126" y1="36" x2="100" y2="58"/><line x1="100" y1="58" x2="116" y2="82"/><line x1="80" y1="80" x2="74" y2="98"/><line x1="80" y1="80" x2="70" y2="56"/><line x1="74" y1="98" x2="62" y2="118"/><line x1="116" y1="82" x2="118" y2="112"/><line x1="142" y1="100" x2="118" y2="112"/><line x1="142" y1="100" x2="142" y2="128"/><line x1="118" y1="112" x2="142" y2="128"/><line x1="62" y1="118" x2="52" y2="148"/><line x1="52" y1="148" x2="36" y2="170"/><line x1="52" y1="148" x2="82" y2="156"/><line x1="142" y1="128" x2="128" y2="150"/><line x1="128" y1="150" x2="108" y2="144"/><line x1="108" y1="144" x2="82" y2="156"/><line x1="36" y1="170" x2="54" y2="200"/><line x1="52" y1="148" x2="54" y2="200"/></g><line x1="74" y1="98" x2="94" y2="30" stroke="#f7c948" stroke-width="1.6" stroke-dasharray="3 3" opacity=".5"/><circle cx="62" cy="38" r="3.2" fill="#9fb4dd"/><circle cx="48" cy="46" r="3.2" fill="#9fb4dd"/><circle cx="70" cy="56" r="3.2" fill="#9fb4dd"/><circle cx="94" cy="30" r="3.2" fill="#5dcaa5"/><circle cx="126" cy="36" r="3.2" fill="#9fb4dd"/><circle cx="100" cy="58" r="3.2" fill="#9fb4dd"/><circle cx="80" cy="80" r="3.2" fill="#9fb4dd"/><circle cx="74" cy="98" r="3.2" fill="#f7c948"/><circle cx="116" cy="82" r="3.2" fill="#9fb4dd"/><circle cx="142" cy="100" r="3.2" fill="#9fb4dd"/><circle cx="118" cy="112" r="3.2" fill="#9fb4dd"/><circle cx="62" cy="118" r="3.2" fill="#9fb4dd"/><circle cx="52" cy="148" r="3.2" fill="#9fb4dd"/><circle cx="142" cy="128" r="3.2" fill="#9fb4dd"/><circle cx="128" cy="150" r="3.2" fill="#9fb4dd"/><circle cx="108" cy="144" r="3.2" fill="#9fb4dd"/><circle cx="36" cy="170" r="3.2" fill="#9fb4dd"/><circle cx="82" cy="156" r="3.2" fill="#9fb4dd"/><circle cx="54" cy="200" r="3.2" fill="#9fb4dd"/>
+<g class="motion"><circle cx="74" cy="98" r="9" fill="none" stroke="#f7c948" stroke-width="2"><animate attributeName="opacity" values="1;.35;1" dur="2s" repeatCount="indefinite"/></circle><circle cx="94" cy="30" r="9" fill="none" stroke="#5dcaa5" stroke-width="2"><animate attributeName="opacity" values=".35;1;.35" dur="2s" repeatCount="indefinite"/></circle>
+<text x="74" y="86" fill="#f7c948" font-size="11" font-weight="700" text-anchor="middle">소개비<animate attributeName="opacity" values="1;0;1" dur="3.6s" repeatCount="indefinite"/></text><text x="94" y="18" fill="#5dcaa5" font-size="11" font-weight="700" text-anchor="middle">출동수익<animate attributeName="opacity" values="0;1;0" dur="3.6s" repeatCount="indefinite"/></text>
+<g><circle r="4" fill="none" stroke="#f7c948" stroke-width="2"/><rect x="3.5" y="-1.2" width="10" height="2.4" fill="#f7c948"/><rect x="10" y="1" width="1.8" height="3" fill="#f7c948"/><animateTransform attributeName="transform" type="translate" values="74 98;94 30;94 30" keyTimes="0;.5;1" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.45;.5;1" dur="3.6s" repeatCount="indefinite"/></g>
+<g><circle r="6.5" fill="#5dcaa5"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="700" fill="#0f2a5c">₩</text><animateTransform attributeName="transform" type="translate" values="94 30;94 30;74 98" keyTimes="0;.5;1" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.49;.5;1" dur="3.6s" repeatCount="indefinite"/></g></g></svg>
+<div class="nm">전국24시 <b>KEY114</b></div>
+<div id="status" class="what">화면을 여는 중…</div>
+<div class="bar" aria-hidden="true"><i></i></div>
+<div id="slow" class="slow">처음 열 때는 조금 걸릴 수 있어요.<br>잠시만 기다려 주세요.</div>
+<a id="fallback" class="retry" hidden rel="noreferrer">직접 연결</a>
+<section id="setup" hidden><p>이 기기의 기사 전용 링크를 입력하거나 관리자 화면으로 연결하세요.</p><label for="myLink">기사 전용 링크</label><input id="myLink" type="url" autocomplete="off" placeholder="문자로 받은 KEY114NET 링크"><button id="openLink" type="button">기사 화면 열기</button><button id="openAdmin" type="button">관리자 화면</button></section>
 </main>
 <div id="installbar" hidden><button id="installBtn" type="button">앱 설치</button><button id="dismissInstall" class="close" type="button" aria-label="설치 안내 닫기">닫기</button></div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle"><section class="guide-card"><h2 id="guideTitle">KEY114 앱 설치</h2><p id="guideText"></p><div class="actions"><button class="close" id="guideClose" type="button">닫기</button></div></section></div>
@@ -100,9 +125,9 @@ installBtn.addEventListener('click',async()=>{
 });
 let q=route(location.search);
 if(window.top!==window.self||location.origin!==origin||!/^\/KEY114NET\/(?:index\.html)?$/.test(location.pathname)){
-  status.textContent='KEY114NET 공식 주소에서 직접 열어 주세요.';
+  status.textContent='KEY114NET 공식 주소에서 직접 열어 주세요.';loading.classList.add('setup-mode');
 }else if(!q){
-  status.textContent='주소가 올바르지 않습니다. 받은 링크를 다시 확인해 주세요.';
+  status.textContent='주소가 올바르지 않습니다. 받은 링크를 다시 확인해 주세요.';loading.classList.add('setup-mode');
 }else{
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
   const explicit=['d','j','r','q'].some(k=>q.has(k))||new URLSearchParams(location.search).get('a')==='1';
@@ -111,7 +136,7 @@ if(window.top!==window.self||location.origin!==origin||!/^\/KEY114NET\/(?:index\
     const h=savedHome();
     if(h)q=homeRoute(h);
     else {
-      status.textContent='앱 홈을 설정해 주세요.';setup.hidden=false;document.querySelector('.ring').style.display='none';
+      status.textContent='앱 홈을 설정해 주세요.';setup.hidden=false;loading.classList.add('setup-mode');
       document.getElementById('openLink').addEventListener('click',()=>{
         try{const u=new URL(document.getElementById('myLink').value.trim());if(u.origin!==origin||!/^\/KEY114NET\/(?:index\.html)?$/.test(u.pathname))throw Error();const n=route(u.search);if(!n||!n.has('d'))throw Error();n.delete('app');n.set('install','1');location.replace(location.pathname+'?'+n.toString())}
         catch(_){status.textContent='관리자에게 받은 기사 전용 링크를 다시 확인해 주세요.'}
@@ -120,6 +145,7 @@ if(window.top!==window.self||location.origin!==origin||!/^\/KEY114NET\/(?:index\
     }
   }
   if(!launch||savedHome()){
+  status.textContent=(q.has('j')?'출동기사 화면':q.has('r')?'소개기사 화면':q.has('d')?'기사 화면':'관리자 화면')+'을 여는 중…';
   fallback.href=base+(q.toString()?'?'+q.toString():'');
   q.set('embed','1');
   let verified=false,appSource=null,appOrigin='';
@@ -139,7 +165,8 @@ if(window.top!==window.self||location.origin!==origin||!/^\/KEY114NET\/(?:index\
     }
   });
   frame.src=base+'?'+q.toString();
-  setTimeout(()=>{if(!verified){status.textContent='연결이 지연되고 있습니다. 잠시 기다리거나 직접 연결해 주세요.';fallback.hidden=false;}},12000);
+  setTimeout(()=>{if(!verified)document.getElementById('slow').classList.add('on')},3000);
+  setTimeout(()=>{if(!verified){const slow=document.getElementById('slow');slow.textContent='연결이 지연됩니다. 계속 기다리거나 직접 연결해 주세요.';slow.classList.add('on');fallback.hidden=false;}},12000);
   }
 }
 </script>
