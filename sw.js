@@ -11,7 +11,7 @@ const SCOPES={
     'q/manifest.json']
  },
  '/KEY114NET/':{
-   name:'key114net-live175-public-v1',old:['key114net-public-v17410','key114net-live16-public-v1'],
+   name:'key114net-live1751-public-v1',old:['key114net-live175-public-v1','key114net-public-v17410','key114net-live16-public-v1'],
    routes:['','index.html','legacy/','legacy/index.html'],
    code:['config.js','push.js','push-sw.js','wrapper.js','route-contract.js'],
    assets:['manifest.json','apple-touch-icon.png','icon-192.png','icon-512.png']

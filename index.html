@@ -72,7 +72,7 @@
 <div id="installbar" hidden><button id="installBtn" type="button">앱 설치</button><button id="dismissInstall" class="close" type="button" aria-label="설치 안내 닫기">닫기</button></div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle"><section class="guide-card"><h2 id="guideTitle">KEY114 앱 설치</h2><p id="guideText"></p><div class="actions"><button class="close" id="guideClose" type="button">닫기</button></div></section></div>
 <iframe id="frame" title="KEY114 웹앱" referrerpolicy="no-referrer" allow="clipboard-write; camera; geolocation; autoplay"></iframe>
-<script src="/KEY114NET/config.js?v=1750-live1"></script>
+<script src="/KEY114NET/config.js?v=1751-live1"></script>
 <script>
 'use strict';
     var netStop = false;
@@ -149,7 +149,8 @@ function resolveEntry(input,store={},standalone=false){
   const localKeys=['install','app','perf','push'];
   const routeKeys=['a','q','d','j','r','intro','join','area','demo','find','p','n'];
   const campaign=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
-  const allowed=new Set([...localKeys,...routeKeys,...campaign]);
+  const allowed=new Set([...localKeys,...routeKeys,...campaign,'v']);
+  if(p.has('v')&&(p.get('v')!=='1'||!net||u.pathname.includes('/legacy/')))return fail('VERSION');
   for(const k of p.keys()){
     if(!allowed.has(k)||p.getAll(k).length!==1)return fail('PARAMETER');
   }
@@ -162,7 +163,7 @@ function resolveEntry(input,store={},standalone=false){
   for(const k of ['d','j','r'])if(p.has(k)&&!isToken(p.get(k)))return fail('TOKEN');
   if(p.has('n')&&!/^[A-Za-z0-9_-]{1,80}$/.test(p.get('n')))return fail('NOTICE');
   const q=new URLSearchParams(),flags={};for(const k of localKeys)flags[k]=p.get(k)==='1';
-  let mode='',hint=false;
+  let mode='',hint=false,netDriver=false;
   if(pub.length){
     if(quick||pub.length!==1||direct.length||flags.app||p.has('p')||p.has('n'))return fail('MIXED');
     q.set(pub[0],'1');mode=pub[0];
@@ -177,11 +178,13 @@ function resolveEntry(input,store={},standalone=false){
     if(direct.length!==1)return fail('MIXED');
     const k=direct[0];mode={a:'admin',q:'quick',d:'portal',j:'job',r:'ref'}[k];
     if(k!=='a')q.set(k,p.get(k));
+    netDriver=net&&p.get('v')==='1'&&['d','j','r'].includes(k);
   }else if(flags.app||(standalone&&!p.has('a'))){
     // Legacy production home is a route hint, not authentication.
     // Never import a KEY114NET TEST home into production.
     const h=store[TRACKS[track].prodHome]||(root?store[TRACKS.old.home]:'');
-    if(isToken(h)){q.set('d',h);mode='portal';hint=true;}
+    if(net&&typeof h==='string'&&h.startsWith('v1:')&&isToken(h.slice(3))){q.set('d',h.slice(3));mode='portal';hint=true;netDriver=true;}
+    else if(isToken(h)){q.set('d',h);mode='portal';hint=true;}
     else if((h==='admin'||h==='q')&&store[TRACKS[track].prodHome]===h){mode=h==='admin'?'admin':'quick';if(h==='q')q.set('q','1');hint=true;}
     else{q.set('find','1');mode='find';}
   }else mode='admin';
@@ -190,12 +193,13 @@ function resolveEntry(input,store={},standalone=false){
     if(p.has('p'))q.set('p','1');if(p.has('n'))q.set('n',p.get('n'));
   }
   // install/app/perf/push are wrapper concerns; only install is passed to authenticated UI if desired.
+  if(p.has('v')&&!netDriver)return fail('VERSION_ROUTE');
   const netAdmin=net&&['admin','quick'].includes(mode);
   const embed=['admin','quick','job','ref','portal'].includes(mode);
-  if(netAdmin)q.set('net175','1');
+  if(netAdmin||netDriver)q.set('net175','1');
   if(embed)q.set('embed','1');
   return {ok:true,track,mode,embed,query:q.toString(),hint,flags,
-    backend:netAdmin?NET175_EXEC:CURRENT_PROD_EXEC,netAdmin,homeWriteKey:TRACKS[track].prodHome,
+    backend:(netAdmin||netDriver)?NET175_EXEC:CURRENT_PROD_EXEC,netAdmin,netDriver,homeWriteKey:TRACKS[track].prodHome,
     // Candidate plan only: backend must authenticate before any stored home change.
     productionHomeRequiresVerifiedLogin:true};
 }
@@ -218,11 +222,11 @@ const bar=document.getElementById('installbar'),installBtn=document.getElementBy
 let homeCandidate='',installEvent=null,dismissed=false,installBusy=false;
 const standalone=()=>Boolean((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true);
 function validHome(h){return h==='admin'||h==='q'||isToken(h)}
-function savedHome(){try{const v=localStorage.getItem(HOME_KEY);return validHome(v)?v:''}catch(_){return ''}}
-function saveHome(h){if(!validHome(h))return false;try{localStorage.setItem(HOME_KEY,h);return savedHome()===h}catch(_){return false}}
+function savedHome(){try{const v=localStorage.getItem(HOME_KEY);return validHome(v)||(typeof v==='string'&&v.startsWith('v1:')&&isToken(v.slice(3)))?v:''}catch(_){return ''}}
+function saveHome(h){if(!validHome(h))return false;if(selected.netDriver&&isToken(h))h='v1:'+h;try{localStorage.setItem(HOME_KEY,h);return savedHome()===h}catch(_){return false}}
 function homeRoute(h){const p=new URLSearchParams();if(h==='q')p.set('q','1');else if(h!=='admin'&&validHome(h))p.set('d',h);return p}
 function updateBar(){
-  const show=!!homeCandidate&&!dismissed&&(!standalone()||savedHome()!==homeCandidate);
+  const show=!!homeCandidate&&!dismissed&&(!standalone()||savedHome()!==(selected.netDriver&&isToken(homeCandidate)?'v1:'+homeCandidate:homeCandidate));
   bar.hidden=!show;frame.classList.toggle('with-install',show);
   installBtn.textContent=standalone()?'이 화면을 앱 홈으로 지정':'앱 설치';
 }
@@ -253,8 +257,8 @@ function stopSplash(){netStop=true;loading.hidden=true;frame.classList.add('conn
 function stopWith(message){netStop=true;status.textContent=message;loading.classList.add('setup-mode')}
 if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.track!=='net'){
  stopWith('주소가 올바르지 않습니다. 받은 링크를 다시 확인해 주세요.');
-}else if(selected.netAdmin&&!validNet175Exec()){
- stopWith('v17.5.0 신규 배포 주소를 설정해 주세요.');
+}else if((selected.netAdmin||selected.netDriver)&&!validNet175Exec()){
+ stopWith('v17.5.1 신규 배포 주소를 설정해 주세요.');
 }else{
  status.textContent=(modes[selected.mode]||'화면')+'을 여는 중…';
  if('serviceWorker' in navigator) navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT}).catch(()=>{});
@@ -264,25 +268,25 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      try{
        const u=new URL(document.getElementById('myLink').value.trim());const n=resolveEntry(u.href);
        if(!n.ok||n.mode!=='portal')throw Error();
-       const q=new URLSearchParams(n.query);q.delete('embed');q.set('install','1');location.replace(ROOT+'?'+q.toString());
+       const q=new URLSearchParams(n.query);q.delete('embed');q.delete('net175');if(n.netDriver)q.set('v','1');q.set('install','1');location.replace(ROOT+'?'+q.toString());
      }catch(_){status.textContent='기존 운영 KEY114 기사 전용 링크를 확인해 주세요.'}
    });
    document.getElementById('openAdmin').addEventListener('click',()=>location.replace(ROOT+'?a=1&install=1'));
    const a=document.createElement('a');a.href=ROOT+'?find=1';a.textContent='기존 운영 기사 화면 찾기';a.style.cssText='display:block;color:#fff;margin-top:12px';setup.appendChild(a);
  }else{
    const q=new URLSearchParams(selected.query);q.delete('embed');
-   const directQuery=q.toString();if(selected.netAdmin)q.set('embed','1');
+   const directQuery=q.toString();if(selected.netAdmin||selected.netDriver)q.set('embed','1');
    fallback.href=selected.backend+(directQuery?'?'+directQuery:'');
    let peer=null,peerOrigin='',ready=false;
    window.addEventListener('message',e=>{
      if(!fromApp(e))return;
      const m=e.data;
-     if(selected.netAdmin&&m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
+     if((selected.netAdmin||selected.netDriver)&&m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
        peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
      }
      if(m==='k114ready'){
-       if(selected.netAdmin&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
+       if((selected.netAdmin||selected.netDriver)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
        peer=e.source;peerOrigin=e.origin;ready=true;stopSplash();return;
      }
@@ -294,7 +298,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      if(typeof m.k114nav==='string'){
        const n=resolveEntry(origin+ROOT+m.k114nav);
        if(n.ok&&(n.mode==='portal'||n.mode==='join')){
-         const next=new URLSearchParams(n.query);next.delete('embed');location.replace(ROOT+'?'+next.toString());
+         const next=new URLSearchParams(n.query);next.delete('embed');next.delete('net175');if(selected.netDriver&&n.mode==='portal')next.set('v','1');location.replace(ROOT+'?'+next.toString());
        }
      }
    });
