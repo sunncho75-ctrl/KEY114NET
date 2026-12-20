@@ -147,14 +147,14 @@ function resolveEntry(input,store={},standalone=false){
   if(!root&&!quick&&!net)return fail('UNREVIEWED_PATH');
   const track=net?'net':'old',p=u.searchParams;
   const localKeys=['install','app','perf','push'];
-  const routeKeys=['a','q','d','j','r','intro','join','area','demo','find','p','n'];
+  const routeKeys=['a','q','d','j','r','intro','join','area','demo','find','p','n','driver'];
   const campaign=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
   const allowed=new Set([...localKeys,...routeKeys,...campaign,'v']);
   if(p.has('v')&&(p.get('v')!=='1'||!net||u.pathname.includes('/legacy/')))return fail('VERSION');
   for(const k of p.keys()){
     if(!allowed.has(k)||p.getAll(k).length!==1)return fail('PARAMETER');
   }
-  for(const k of [...localKeys,'a','q','intro','join','demo','find','p']){
+  for(const k of [...localKeys,'a','q','intro','join','demo','find','p','driver']){
     if(p.has(k)&&p.get(k)!=='1')return fail('FLAG');
   }
   const pub=['intro','join','demo','find'].filter(k=>p.has(k));
@@ -164,7 +164,10 @@ function resolveEntry(input,store={},standalone=false){
   if(p.has('n')&&!/^[A-Za-z0-9_-]{1,80}$/.test(p.get('n')))return fail('NOTICE');
   const q=new URLSearchParams(),flags={};for(const k of localKeys)flags[k]=p.get(k)==='1';
   let mode='',hint=false,netDriver=false;
-  if(pub.length){
+  if(p.has('driver')){
+    if(!net||u.pathname.includes('/legacy/')||pub.length||direct.length||p.has('p')||p.has('n')||p.has('area')||p.has('v'))return fail('PUBLIC_DRIVER_MIXED');
+    q.set('driver','1');mode='driverPublic';netDriver=true;
+  }else if(pub.length){
     if(quick||pub.length!==1||direct.length||flags.app||p.has('p')||p.has('n'))return fail('MIXED');
     q.set(pub[0],'1');mode=pub[0];
     if(mode==='join'&&p.has('area')){
@@ -186,6 +189,7 @@ function resolveEntry(input,store={},standalone=false){
     if(net&&typeof h==='string'&&h.startsWith('v1:')&&isToken(h.slice(3))){q.set('d',h.slice(3));mode='portal';hint=true;netDriver=true;}
     else if(isToken(h)){q.set('d',h);mode='portal';hint=true;}
     else if((h==='admin'||h==='q')&&store[TRACKS[track].prodHome]===h){mode=h==='admin'?'admin':'quick';if(h==='q')q.set('q','1');hint=true;}
+    else if(net&&!u.pathname.includes('/legacy/')){q.set('driver','1');mode='driverPublic';netDriver=true;}
     else{q.set('find','1');mode='find';}
   }else mode='admin';
   if(p.has('p')||p.has('n')){
@@ -195,7 +199,7 @@ function resolveEntry(input,store={},standalone=false){
   // install/app/perf/push are wrapper concerns; only install is passed to authenticated UI if desired.
   if(p.has('v')&&!netDriver)return fail('VERSION_ROUTE');
   const netAdmin=net&&['admin','quick'].includes(mode);
-  const embed=['admin','quick','job','ref','portal'].includes(mode);
+  const embed=['admin','quick','job','ref','portal','driverPublic'].includes(mode);
   if(netAdmin||netDriver)q.set('net175','1');
   if(embed)q.set('embed','1');
   return {ok:true,track,mode,embed,query:q.toString(),hint,flags,
@@ -252,7 +256,7 @@ installBtn.addEventListener('click',async()=>{
 // KEY114NET live bridge only: existing v16.7.4 server, no server changes.
 const ls={};for(const k of ['k114home',TRACKS[track].prodHome])try{ls[k]=localStorage.getItem(k)}catch(_){}
 const selected=resolveEntry(location.href,ls,standalone());
-const modes={admin:'관리자 화면',quick:'빠른 접수',portal:'기사 전용 화면',job:'출동요청',ref:'콜 진행 상황',find:'기사 화면 찾기',join:'회원 가입',intro:'서비스 소개',area:'전국 출동 지도',demo:'서비스 체험'};
+const modes={driverPublic:'협력기사 로그인',admin:'관리자 화면',quick:'빠른 접수',portal:'기사 전용 화면',job:'출동요청',ref:'콜 진행 상황',find:'기사 화면 찾기',join:'회원 가입',intro:'서비스 소개',area:'전국 출동 지도',demo:'서비스 체험'};
 function stopSplash(){netStop=true;loading.hidden=true;frame.classList.add('connected')}
 function stopWith(message){netStop=true;status.textContent=message;loading.classList.add('setup-mode')}
 if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.track!=='net'){
