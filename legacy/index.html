@@ -72,6 +72,7 @@
 <div id="installbar" hidden><button id="installBtn" type="button">앱 설치</button><button id="dismissInstall" class="close" type="button" aria-label="설치 안내 닫기">닫기</button></div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle"><section class="guide-card"><h2 id="guideTitle">KEY114 앱 설치</h2><p id="guideText"></p><div class="actions"><button class="close" id="guideClose" type="button">닫기</button></div></section></div>
 <iframe id="frame" title="KEY114 웹앱" referrerpolicy="no-referrer" allow="clipboard-write; camera; geolocation; autoplay"></iframe>
+<script src="/KEY114NET/config.js?v=1750-live1"></script>
 <script>
 'use strict';
     var netStop = false;
@@ -129,6 +130,8 @@
 'use strict';
 const ORIGIN='https://sunncho75-ctrl.github.io';
 const CURRENT_PROD_EXEC='https://script.google.com/macros/s/AKfycbwd7K31b-EkMMb0rEryetzDNqNOxe1y1yBfkzUuv6-PAyGQVsd3VG_zcRikCz1UtIZKiA/exec';
+const NET175_EXEC=String(window.K114_NET175_EXEC||'');
+const validNet175Exec=()=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(NET175_EXEC)&&NET175_EXEC!==CURRENT_PROD_EXEC;
 const TRACKS={
   old:{home:'k114home',prodHome:'k114:prod:home:v1'},
   net:{testHome:'key114net:home:v1',prodHome:'key114net:live16:home:v1'}
@@ -187,10 +190,12 @@ function resolveEntry(input,store={},standalone=false){
     if(p.has('p'))q.set('p','1');if(p.has('n'))q.set('n',p.get('n'));
   }
   // install/app/perf/push are wrapper concerns; only install is passed to authenticated UI if desired.
+  const netAdmin=net&&['admin','quick'].includes(mode);
   const embed=['admin','quick','job','ref','portal'].includes(mode);
+  if(netAdmin)q.set('net175','1');
   if(embed)q.set('embed','1');
   return {ok:true,track,mode,embed,query:q.toString(),hint,flags,
-    backend:CURRENT_PROD_EXEC,homeWriteKey:TRACKS[track].prodHome,
+    backend:netAdmin?NET175_EXEC:CURRENT_PROD_EXEC,netAdmin,homeWriteKey:TRACKS[track].prodHome,
     // Candidate plan only: backend must authenticate before any stored home change.
     productionHomeRequiresVerifiedLogin:true};
 }
@@ -248,6 +253,8 @@ function stopSplash(){netStop=true;loading.hidden=true;frame.classList.add('conn
 function stopWith(message){netStop=true;status.textContent=message;loading.classList.add('setup-mode')}
 if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.track!=='net'){
  stopWith('주소가 올바르지 않습니다. 받은 링크를 다시 확인해 주세요.');
+}else if(selected.netAdmin&&!validNet175Exec()){
+ stopWith('v17.5.0 신규 배포 주소를 설정해 주세요.');
 }else{
  status.textContent=(modes[selected.mode]||'화면')+'을 여는 중…';
  if('serviceWorker' in navigator) navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT}).catch(()=>{});
@@ -264,12 +271,18 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    const a=document.createElement('a');a.href=ROOT+'?find=1';a.textContent='기존 운영 기사 화면 찾기';a.style.cssText='display:block;color:#fff;margin-top:12px';setup.appendChild(a);
  }else{
    const q=new URLSearchParams(selected.query);q.delete('embed');
-   fallback.href=selected.backend+(q.toString()?'?'+q.toString():'');
+   const directQuery=q.toString();if(selected.netAdmin)q.set('embed','1');
+   fallback.href=selected.backend+(directQuery?'?'+directQuery:'');
    let peer=null,peerOrigin='',ready=false;
    window.addEventListener('message',e=>{
      if(!fromApp(e))return;
      const m=e.data;
+     if(selected.netAdmin&&m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
+       if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
+       peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
+     }
      if(m==='k114ready'){
+       if(selected.netAdmin&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
        peer=e.source;peerOrigin=e.origin;ready=true;stopSplash();return;
      }
