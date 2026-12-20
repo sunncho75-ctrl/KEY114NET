@@ -199,11 +199,12 @@ function resolveEntry(input,store={},standalone=false){
   // install/app/perf/push are wrapper concerns; only install is passed to authenticated UI if desired.
   if(p.has('v')&&!netDriver)return fail('VERSION_ROUTE');
   const netAdmin=net&&['admin','quick'].includes(mode);
-  const embed=['admin','quick','job','ref','portal','driverPublic'].includes(mode);
-  if(netAdmin||netDriver)q.set('net175','1');
+  const netPublic=net&&!u.pathname.includes('/legacy/')&&['intro','area','demo'].includes(mode);
+  const embed=['admin','quick','job','ref','portal','driverPublic'].includes(mode)||netPublic;
+  if(netAdmin||netDriver||netPublic)q.set('net175','1');
   if(embed)q.set('embed','1');
   return {ok:true,track,mode,embed,query:q.toString(),hint,flags,
-    backend:(netAdmin||netDriver)?NET175_EXEC:CURRENT_PROD_EXEC,netAdmin,netDriver,homeWriteKey:TRACKS[track].prodHome,
+    backend:(netAdmin||netDriver||netPublic)?NET175_EXEC:CURRENT_PROD_EXEC,netAdmin,netDriver,netPublic,homeWriteKey:TRACKS[track].prodHome,
     // Candidate plan only: backend must authenticate before any stored home change.
     productionHomeRequiresVerifiedLogin:true};
 }
@@ -261,7 +262,7 @@ function stopSplash(){netStop=true;loading.hidden=true;frame.classList.add('conn
 function stopWith(message){netStop=true;status.textContent=message;loading.classList.add('setup-mode')}
 if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.track!=='net'){
  stopWith('주소가 올바르지 않습니다. 받은 링크를 다시 확인해 주세요.');
-}else if((selected.netAdmin||selected.netDriver)&&!validNet175Exec()){
+}else if((selected.netAdmin||selected.netDriver||selected.netPublic)&&!validNet175Exec()){
  stopWith('v17.5.1 신규 배포 주소를 설정해 주세요.');
 }else{
  status.textContent=(modes[selected.mode]||'화면')+'을 여는 중…';
@@ -279,27 +280,29 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    const a=document.createElement('a');a.href=ROOT+'?find=1';a.textContent='기존 운영 기사 화면 찾기';a.style.cssText='display:block;color:#fff;margin-top:12px';setup.appendChild(a);
  }else{
    const q=new URLSearchParams(selected.query);q.delete('embed');
-   const directQuery=q.toString();if(selected.netAdmin||selected.netDriver)q.set('embed','1');
-   fallback.href=selected.backend+(directQuery?'?'+directQuery:'');
+   const directQuery=q.toString();if(selected.netAdmin||selected.netDriver||selected.netPublic)q.set('embed','1');
+   const marketing=selected.netPublic||selected.mode==='join';
+   fallback.href=marketing?location.href:selected.backend+(directQuery?'?'+directQuery:'');
+   if(marketing)fallback.textContent='다시 연결';
    let peer=null,peerOrigin='',ready=false;
    window.addEventListener('message',e=>{
      if(!fromApp(e))return;
      const m=e.data;
-     if((selected.netAdmin||selected.netDriver)&&m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
+     if((selected.netAdmin||selected.netDriver||selected.netPublic)&&m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
        peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
      }
      if(m==='k114ready'){
-       if((selected.netAdmin||selected.netDriver)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
+       if((selected.netAdmin||selected.netDriver||selected.netPublic)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
        peer=e.source;peerOrigin=e.origin;ready=true;stopSplash();return;
      }
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
      // v16.7.4 home message is a navigation hint only, not proof of authentication.
      // Do not save it until the user explicitly chooses the install/home button.
-     if(validHome(m.k114home)){homeCandidate=m.k114home;updateBar();}
+     if(!selected.netPublic&&selected.mode!=='join'&&validHome(m.k114home)){homeCandidate=m.k114home;updateBar();}
      if(m.k114installAsk===1&&homeCandidate){installBtn.focus();showGuide('상단의 앱 설치 버튼을 눌러 이 기기의 홈 화면에 KEY114NET을 추가할 수 있습니다.');}
-     if(typeof m.k114nav==='string'){
+     if(!selected.netPublic&&selected.mode!=='join'&&typeof m.k114nav==='string'){
        const n=resolveEntry(origin+ROOT+m.k114nav);
        if(n.ok&&(n.mode==='portal'||n.mode==='join')){
          const next=new URLSearchParams(n.query);next.delete('embed');next.delete('net175');if(selected.netDriver&&n.mode==='portal')next.set('v','1');location.replace(ROOT+'?'+next.toString());
@@ -309,7 +312,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    // Do not migrate TEST home, TEST session or push token. Same deployed server URL as existing KEY114.
    frame.src=selected.backend+(q.toString()?'?'+q.toString():'');
    setTimeout(()=>{if(!ready)document.getElementById('slow').classList.add('on')},6000);
-   setTimeout(()=>{if(!ready){const slow=document.getElementById('slow');slow.textContent='연결이 지연됩니다. 잠시 기다리거나 직접 연결해 주세요.';slow.classList.add('on');fallback.hidden=false;}},12000);
+   setTimeout(()=>{if(!ready){const slow=document.getElementById('slow');slow.textContent=marketing?'연결이 지연됩니다. 잠시 기다리거나 다시 연결해 주세요.':'연결이 지연됩니다. 잠시 기다리거나 직접 연결해 주세요.';slow.classList.add('on');fallback.hidden=false;}},12000);
  }
 }
 
