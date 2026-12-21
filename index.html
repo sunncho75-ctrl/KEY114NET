@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<!-- v17.7.2 기사 화면 한 번에 열기 · v17.6.4: static shell cache, original animation, local timing -->
+<!-- v17.7.3 속도 표시 · v17.7.2 기사 화면 한 번에 열기 · v17.6.4: static shell cache, original animation, local timing -->
 <link rel="preconnect" href="https://script.google.com">
 <link rel="dns-prefetch" href="//script.googleusercontent.com">
 <link rel="preload" as="script" href="/KEY114NET/config.js?v=1751-live1">
@@ -308,6 +308,17 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    function fastForget(s){const m=FAST_RE.exec(s);if(!m)return;const o=fastRead();if(o[m[1]]===s){delete o[m[1]];fastWrite(o);}}
    let fastOff=false;try{fastOff=sessionStorage.getItem('k114:fast:off')==='1'}catch(_){}
    const fastList=Object.values(fastRead()).filter(x=>typeof x==='string'&&FAST_RE.test(x)).slice(0,5);
+   /* v17.7.3 시험용 속도 표시: 기사 화면이 뜨면 위쪽에 3초 동안 「빠른 열기 · N초」(초록) 또는 「일반 열기 · N초」(회색)
+      · 링크를 연 순간부터 업무 화면 준비까지 이 휴대폰이 잰 시간 · 끄기: config.js에 window.K114_SPEED=false; */
+   let fastHit=false;
+   function showSpeed(){
+     if(window.K114_SPEED===false||!selected.netDriver)return;
+     const sec=(performance.now()/1000).toFixed(1),b=document.createElement('div');
+     b.setAttribute('role','status');
+     b.textContent=(fastHit?'⚡ 빠른 열기 · ':'일반 열기 · ')+sec+'초';
+     b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:600 13px/1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:7px 14px;border-radius:999px;transition:opacity .4s;'+(fastHit?'background:#173d2e;border:1px solid #2f7a57;color:#9be3bf':'background:#26324a;border:1px solid #4a5c7d;color:#b7c6e0');
+     document.body.appendChild(b);setTimeout(()=>{b.style.opacity='0'},3000);setTimeout(()=>b.remove(),3500);
+   }
    const fastUse=window.K114_FAST!==false&&!fastOff&&selected.netDriver&&['portal','job','ref'].includes(selected.mode)&&fastList.length>0;
    const perfStart=performance.now(); let perfHandshake=null;
    function reportPerf(){
@@ -326,11 +337,12 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      if(m==='k114ready'){
        if((selected.netAdmin||selected.netDriver||selected.netPublic)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
-       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();}return;
+       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();showSpeed();}return;
      }
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
      if(selected.netDriver&&typeof m.k114sess==='string')fastSave(m.k114sess);   // v17.7.2
      if(typeof m.k114sessForget==='string')fastForget(m.k114sessForget);   // v17.7.2
+     if(m.k114fast===1)fastHit=true;   // v17.7.3
      // v16.7.4 home message is a navigation hint only, not proof of authentication.
      // Do not save it until the user explicitly chooses the install/home button.
      if(!selected.netPublic&&selected.mode!=='join'&&validHome(m.k114home)){homeCandidate=m.k114home;updateBar();}
