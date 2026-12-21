@@ -6,8 +6,8 @@
   "start_url": "/KEY114NET/quick/",
   "scope": "/KEY114NET/quick/",
   "display": "standalone",
-  "background_color": "#101722",
-  "theme_color": "#2563eb",
+  "background_color": "#0f2a5c",
+  "theme_color": "#0f2a5c",
   "icons": [
     {
       "src": "/KEY114NET/icon-192.png",

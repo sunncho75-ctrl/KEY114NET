@@ -6,8 +6,8 @@
   "start_url": "/KEY114NET/admin/",
   "scope": "/KEY114NET/admin/",
   "display": "standalone",
-  "background_color": "#101722",
-  "theme_color": "#334155",
+  "background_color": "#0f2a5c",
+  "theme_color": "#0f2a5c",
   "icons": [
     {
       "src": "icon-192.png",

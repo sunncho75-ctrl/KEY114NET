@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>KEY114 접수</title>
-<meta name="theme-color" content="#10264d">
+<meta name="theme-color" content="#0f2a5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KEY114">
 <link rel="manifest" href="/KEY114NET/quick/manifest.json">
@@ -33,6 +33,7 @@
 
 
 #installbar{position:fixed;top:0;left:0;right:0;height:46px;background:#10264d;display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 12px;z-index:3;border-bottom:1px solid #31486c}
+#installbar{display:none!important}
 #installbar[hidden],#guide[hidden],#setup[hidden]{display:none!important}
 #guide button,#setup button{background:#f7c948;color:#142338;border:0;border-radius:8px;padding:8px 14px;font:700 14px system-ui;cursor:pointer}
 #guide .close{background:transparent;color:#e5edf8;padding:8px;font-weight:500}
@@ -236,14 +237,14 @@ function savedHome(){try{const v=localStorage.getItem(HOME_KEY);return validHome
 function saveHome(h){if(!validHome(h))return false;if(selected.netDriver&&isToken(h))h='v1:'+h;try{localStorage.setItem(HOME_KEY,h);return savedHome()===h}catch(_){return false}}
 function homeRoute(h){const p=new URLSearchParams();if(h==='q')p.set('q','1');else if(h!=='admin'&&validHome(h))p.set('d',h);return p}
 function updateBar(){
-  const show=(!!homeCandidate||!!APP_PATH)&&!dismissed&&!standalone();
+  const show=false;
   bar.hidden=!show;frame.classList.toggle('with-install',show);
   installBtn.textContent=APP_PATH?({quick:'접수 앱 설치',driver:'기사 앱 설치',admin:'관리자 앱 설치'}[INSTALL_ROLE]):'전용 앱 설치';
 }
 function showGuide(t){guideText.textContent=t;guide.hidden=false}
 document.getElementById('guideClose').addEventListener('click',()=>{guide.hidden=true});
 document.getElementById('dismissInstall').addEventListener('click',()=>{dismissed=true;updateBar()});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;updateBar()});
+// Native browser menu handles installation; do not suppress beforeinstallprompt.
 window.addEventListener('appinstalled',()=>{installEvent=null;dismissed=true;guide.hidden=true;updateBar()});
 installBtn.addEventListener('click',async()=>{
   if((!homeCandidate&&!APP_PATH)||installBusy)return;
@@ -308,7 +309,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      // v16.7.4 home message is a navigation hint only, not proof of authentication.
      // Do not save it until the user explicitly chooses the install/home button.
      if(!selected.netPublic&&selected.mode!=='join'&&validHome(m.k114home)){homeCandidate=m.k114home;updateBar();}
-     if(m.k114installAsk===1&&homeCandidate){installBtn.focus();showGuide('상단의 앱 설치 버튼을 눌러 이 기기의 홈 화면에 KEY114NET을 추가할 수 있습니다.');}
+     if(m.k114installAsk===1&&homeCandidate){showGuide('Chrome 메뉴(⋮)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 역할별 전용 주소에서 설치해 주세요.');}
      if(!selected.netPublic&&selected.mode!=='join'&&typeof m.k114nav==='string'){
        const n=resolveEntry(origin+ROOT+m.k114nav);
        if(n.ok&&(n.mode==='portal'||n.mode==='join')){

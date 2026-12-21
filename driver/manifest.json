@@ -6,8 +6,8 @@
   "start_url": "/KEY114NET/driver/",
   "scope": "/KEY114NET/driver/",
   "display": "standalone",
-  "background_color": "#101722",
-  "theme_color": "#059669",
+  "background_color": "#0f2a5c",
+  "theme_color": "#0f2a5c",
   "icons": [
     {
       "src": "icon-192.png",
