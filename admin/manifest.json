@@ -1,0 +1,25 @@
+{
+  "id": "/KEY114NET/admin/",
+  "name": "KEY114 관리자",
+  "short_name": "KEY114 관리자",
+  "lang": "ko",
+  "start_url": "/KEY114NET/admin/",
+  "scope": "/KEY114NET/admin/",
+  "display": "standalone",
+  "background_color": "#101722",
+  "theme_color": "#334155",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

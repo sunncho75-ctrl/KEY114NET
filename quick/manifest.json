@@ -1,0 +1,25 @@
+{
+  "id": "/KEY114NET/quick/",
+  "name": "KEY114 접수",
+  "short_name": "KEY114 접수",
+  "lang": "ko",
+  "start_url": "/KEY114NET/quick/",
+  "scope": "/KEY114NET/quick/",
+  "display": "standalone",
+  "background_color": "#101722",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/KEY114NET/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/KEY114NET/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
