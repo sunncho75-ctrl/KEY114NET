@@ -74,7 +74,7 @@
 </main>
 <div id="installbar" hidden><button id="installBtn" type="button">앱 설치</button><button id="dismissInstall" class="close" type="button" aria-label="설치 안내 닫기">닫기</button></div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle"><section class="guide-card"><h2 id="guideTitle">KEY114 앱 설치</h2><p id="guideText"></p><div class="actions"><button class="close" id="guideClose" type="button">닫기</button></div></section></div>
-<iframe id="frame" title="KEY114 웹앱" referrerpolicy="no-referrer" allow="clipboard-write; camera; geolocation; autoplay"></iframe>
+<iframe id="frame" name="k114frame" title="KEY114 웹앱" referrerpolicy="no-referrer" allow="clipboard-write; camera; geolocation; autoplay"></iframe>
 <script src="/KEY114NET/config.js?v=1751-live1"></script>
 <script>
 'use strict';
@@ -294,6 +294,18 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    fallback.href=marketing?location.href:selected.backend+(directQuery?'?'+directQuery:'');
    if(marketing)fallback.textContent='다시 연결';
    let peer=null,peerOrigin='',ready=false;
+   /* v17.7.2 기사 화면 한 번에 열기
+      · 이 기기에 저장한 기사 로그인 정보(세션)를 주소가 아닌 숨김 전송(POST)으로 신버전 서버에 보냄 → 서버가 확인되면 첫 화면 자료를 함께 보내 줌
+      · 세션은 서버가 검증된 화면(감싸기 확인 완료)에서 보내 준 것만 저장 · 서버 인증을 대신하지 않음
+      · 끄기: config.js에 window.K114_FAST=false; 한 줄 추가 · 9초 안에 화면이 안 뜨면 이번 탭은 자동으로 예전 방식 */
+   const FAST_KEY='key114net:fast:v1',FAST_RE=/^([A-Za-z0-9_-]{1,40})\.[a-f0-9]{64}$/i;
+   function fastRead(){try{const o=JSON.parse(localStorage.getItem(FAST_KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(_){return {}}}
+   function fastWrite(o){try{localStorage.setItem(FAST_KEY,JSON.stringify(o))}catch(_){}}
+   function fastSave(s){const m=FAST_RE.exec(s);if(!m)return;const o=fastRead();delete o[m[1]];o[m[1]]=s;const k=Object.keys(o);while(k.length>5)delete o[k.shift()];fastWrite(o);}
+   function fastForget(s){const m=FAST_RE.exec(s);if(!m)return;const o=fastRead();if(o[m[1]]===s){delete o[m[1]];fastWrite(o);}}
+   let fastOff=false;try{fastOff=sessionStorage.getItem('k114:fast:off')==='1'}catch(_){}
+   const fastList=Object.values(fastRead()).filter(x=>typeof x==='string'&&FAST_RE.test(x)).slice(0,5);
+   const fastUse=window.K114_FAST!==false&&!fastOff&&selected.netDriver&&['portal','job','ref'].includes(selected.mode)&&fastList.length>0;
    window.addEventListener('message',e=>{
      if(!fromApp(e))return;
      const m=e.data;
@@ -307,6 +319,8 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
        peer=e.source;peerOrigin=e.origin;ready=true;stopSplash();return;
      }
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
+     if(selected.netDriver&&typeof m.k114sess==='string')fastSave(m.k114sess);   // v17.7.2
+     if(typeof m.k114sessForget==='string')fastForget(m.k114sessForget);   // v17.7.2
      // v16.7.4 home message is a navigation hint only, not proof of authentication.
      // Do not save it until the user explicitly chooses the install/home button.
      if(!selected.netPublic&&selected.mode!=='join'&&validHome(m.k114home)){homeCandidate=m.k114home;updateBar();}
@@ -319,7 +333,15 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      }
    });
    // Do not migrate TEST home, TEST session or push token. Same deployed server URL as existing KEY114.
-   frame.src=selected.backend+(q.toString()?'?'+q.toString():'');
+   // v17.7.2 한 번에 열기: 저장 세션이 있으면 숨김 전송(POST) · 없거나 꺼져 있으면 예전과 같은 주소(GET)
+   const getUrl=selected.backend+(q.toString()?'?'+q.toString():'');
+   if(fastUse){
+     const form=document.createElement('form');form.method='POST';form.action=selected.backend;form.target='k114frame';form.style.display='none';
+     const add=(k,v)=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;form.appendChild(i);};
+     for(const [k,v] of q.entries())add(k,v);add('ss',JSON.stringify(fastList));
+     document.body.appendChild(form);frame.addEventListener('load',()=>form.remove(),{once:true});form.submit();
+     setTimeout(()=>{if(ready)return;try{sessionStorage.setItem('k114:fast:off','1')}catch(_){}console.info('[KEY114] 한 번에 열기 지연 · 예전 방식으로 다시 연결');peer=null;peerOrigin='';frame.src=getUrl;},9000);
+   }else frame.src=getUrl;
    setTimeout(()=>{if(!ready)document.getElementById('slow').classList.add('on')},6000);
    setTimeout(()=>{if(!ready){const slow=document.getElementById('slow');slow.textContent=marketing?'연결이 지연됩니다. 잠시 기다리거나 다시 연결해 주세요.':'연결이 지연됩니다. 잠시 기다리거나 직접 연결해 주세요.';slow.classList.add('on');fallback.hidden=false;}},12000);
  }
