@@ -9,7 +9,17 @@
 <meta name="theme-color" content="#10264d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KEY114">
-<link rel="manifest" href="/KEY114NET/manifest.json">
+<script>
+(function(){
+ const q=new URLSearchParams(location.search);
+ const legacy=location.pathname.includes('/legacy/');
+ const driver=!legacy&&(q.get('driver')==='1'||(q.get('v')==='1'&&['d','j','r'].some(k=>q.has(k))));
+ const admin=!legacy&&q.get('a')==='1';
+ const role=driver?'driver':admin?'admin':'quick';
+ window.K114_INSTALL_ROLE=role;
+ const link=document.createElement('link');link.rel='manifest';link.href='/KEY114NET/'+(role==='quick'?'manifest.json':'manifest-'+role+'.json');document.head.appendChild(link);
+})();
+</script>
 <link rel="apple-touch-icon" href="/KEY114NET/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/KEY114NET/icon-192.png">
 <style>
@@ -222,7 +232,8 @@ function fromApp(e){
 }
 const track=location.pathname.startsWith('/KEY114NET/')?'net':'old';
 const ROOT=track==='net'?'/KEY114NET/':'/KEY114/';
-const HOME_KEY=TRACKS[track].prodHome;
+const INSTALL_ROLE=window.K114_INSTALL_ROLE||'quick';
+const HOME_KEY=INSTALL_ROLE==='quick'?TRACKS[track].prodHome:TRACKS[track].prodHome+':'+INSTALL_ROLE;
 const bar=document.getElementById('installbar'),installBtn=document.getElementById('installBtn'),guide=document.getElementById('guide'),guideText=document.getElementById('guideText'),setup=document.getElementById('setup');
 let homeCandidate='',installEvent=null,dismissed=false,installBusy=false;
 const standalone=()=>Boolean((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true);
@@ -233,7 +244,7 @@ function homeRoute(h){const p=new URLSearchParams();if(h==='q')p.set('q','1');el
 function updateBar(){
   const show=!!homeCandidate&&!dismissed&&(!standalone()||savedHome()!==(selected.netDriver&&isToken(homeCandidate)?'v1:'+homeCandidate:homeCandidate));
   bar.hidden=!show;frame.classList.toggle('with-install',show);
-  installBtn.textContent=standalone()?'이 화면을 앱 홈으로 지정':'앱 설치';
+  installBtn.textContent=standalone()?'앱 홈 설정':({quick:'접수 앱 설치',driver:'기사 앱 설치',admin:'관리자 앱 설치'}[INSTALL_ROLE]);
 }
 function showGuide(t){guideText.textContent=t;guide.hidden=false}
 document.getElementById('guideClose').addEventListener('click',()=>{guide.hidden=true});
@@ -242,7 +253,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEven
 window.addEventListener('appinstalled',()=>{installEvent=null;dismissed=true;guide.hidden=true;updateBar()});
 installBtn.addEventListener('click',async()=>{
   if(!homeCandidate||installBusy)return;
-  if(!saveHome(homeCandidate)){showGuide('이 브라우저에서 앱 홈 정보를 저장할 수 없습니다. 기본 브라우저로 열어 설치해 주세요.');return}
+  if(INSTALL_ROLE==='quick'&&!saveHome(homeCandidate)){showGuide('이 브라우저에서 앱 홈 정보를 저장할 수 없습니다. 기본 브라우저로 열어 설치해 주세요.');return}
   if(standalone()){dismissed=true;updateBar();return}
   if(installEvent){
     const e=installEvent;installEvent=null;installBusy=true;installBtn.disabled=true;
@@ -251,7 +262,7 @@ installBtn.addEventListener('click',async()=>{
     finally{installBusy=false;installBtn.disabled=false}
   }
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  showGuide(ios?'Safari에서 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요. 설치 앱에서 링크 저장 공간이 분리될 경우 받은 기사 전용 링크를 다시 입력해 주세요.':'Chrome 또는 삼성 인터넷의 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요. 이미 설치한 경우 기존 KEY114NET 아이콘을 이용하세요.');
+  showGuide(ios?'Safari에서 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요. 설치 앱에서 링크 저장 공간이 분리될 경우 받은 기사 전용 링크를 다시 입력해 주세요.':'Chrome 또는 삼성 인터넷의 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요. 현재 화면에 해당하는 앱을 선택하세요. 이미 설치한 경우 해당 앱 아이콘을 이용하세요.');
 });
 
 // KEY114NET live bridge only: existing v16.7.4 server, no server changes.
