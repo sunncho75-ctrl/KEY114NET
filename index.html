@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<!-- v17.7.3 속도 표시 · v17.7.2 기사 화면 한 번에 열기 · v17.6.4: static shell cache, original animation, local timing -->
+<!-- v17.7.6 다시 연결 · 빠른 열기 기다림 · v17.7.3 속도 표시 · v17.7.2 기사 화면 한 번에 열기 · v17.6.4: static shell cache, original animation, local timing -->
 <link rel="preconnect" href="https://script.google.com">
 <link rel="dns-prefetch" href="//script.googleusercontent.com">
 <link rel="preload" as="script" href="/KEY114NET/config.js?v=1751-live1">
@@ -294,8 +294,8 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    const q=new URLSearchParams(selected.query);q.delete('embed');
    const directQuery=q.toString();if(selected.netAdmin||selected.netDriver||selected.netPublic)q.set('embed','1');
    const marketing=selected.netPublic||selected.mode==='join';
-   fallback.href=marketing?location.href:selected.backend+(directQuery?'?'+directQuery:'');
-   if(marketing)fallback.textContent='다시 연결';
+   // v17.7.6 「직접 연결」(구글 주소를 따로 열어 로그인을 다시 묻던 버튼) → 「다시 연결」(래퍼 안에서 다시 열기 · 로그인 유지)
+   fallback.href=location.href;fallback.textContent='다시 연결';
    let peer=null,peerOrigin='',ready=false;
    /* v17.7.2 기사 화면 한 번에 열기
       · 이 기기에 저장한 기사 로그인 정보(세션)를 주소가 아닌 숨김 전송(POST)으로 신버전 서버에 보냄 → 서버가 확인되면 첫 화면 자료를 함께 보내 줌
@@ -362,10 +362,16 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      const add=(k,v)=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;form.appendChild(i);};
      for(const [k,v] of q.entries())add(k,v);add('ss',JSON.stringify(fastList));
      document.body.appendChild(form);frame.addEventListener('load',()=>form.remove(),{once:true});form.submit();
-     setTimeout(()=>{if(ready)return;try{sessionStorage.setItem('k114:fast:off','1')}catch(_){}console.info('[KEY114] 한 번에 열기 지연 · 예전 방식으로 다시 연결');peer=null;peerOrigin='';frame.src=getUrl;},9000);
+     // v17.7.6 9초에 끊지 않음: 화면이 오는 중이면 끝까지 기다림 (받던 요청을 버리고 처음부터 다시 하던 문제)
+     //   · 구글이 오류 화면을 보낸 경우(화면은 다 왔는데 기사 화면 확인 신호가 없음)에만 바로 예전 방식으로 전환
+     //   · 25초가 지나도 아무 응답이 없을 때도 예전 방식으로 전환
+     let fastDone=false;
+     const fastBack=why=>{if(fastDone||ready||peer)return;fastDone=true;try{sessionStorage.setItem('k114:fast:off','1')}catch(_){}console.info('[KEY114] 한 번에 열기 '+why+' · 예전 방식으로 다시 연결');peer=null;peerOrigin='';frame.src=getUrl;};
+     frame.addEventListener('load',()=>{if(!fastDone)setTimeout(()=>fastBack('오류 화면'),4000)},{once:true});
+     setTimeout(()=>fastBack('응답 없음'),25000);
    }else frame.src=getUrl;
    setTimeout(()=>{if(!ready)document.getElementById('slow').classList.add('on')},6000);
-   setTimeout(()=>{if(!ready){const slow=document.getElementById('slow');slow.textContent=marketing?'연결이 지연됩니다. 잠시 기다리거나 다시 연결해 주세요.':'연결이 지연됩니다. 잠시 기다리거나 직접 연결해 주세요.';slow.classList.add('on');fallback.hidden=false;}},12000);
+   setTimeout(()=>{if(!ready){const slow=document.getElementById('slow');slow.textContent='연결이 늦어지고 있어요. 조금 더 기다리거나 다시 연결을 눌러 주세요.';slow.classList.add('on');fallback.hidden=false;}},15000);   // v17.7.6 12초 → 15초 · 「다시 연결」
  }
 }
 
