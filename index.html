@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<!-- v17.6.2: connection warmup, lightweight splash, local timing -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="dns-prefetch" href="//script.googleusercontent.com">
+<link rel="preload" as="script" href="/KEY114NET/config.js?v=1751-live1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -100,7 +104,7 @@
       mo.innerHTML = '<circle r="6.5" fill="#5dcaa5"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="700" fill="#0f2a5c">₩</text>';
       sv.appendChild(mo);
       // 순서: ① 열쇠 이동(소개기사 → 출동기사) ② 출동수익 ③ 돈 이동(출동기사 → 소개기사) ④ 소개비 · 한 바퀴 3.8초
-      var a = 0, b = 14, t0 = 0, D = 3800;
+      var a = 0, b = 14, t0 = 0, D = 3800, lastFrame = -100;
       function pick() {
         a = Math.floor(Math.random() * P.length);
         do { b = Math.floor(Math.random() * P.length); } while (b === a || Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]) < 70);
@@ -113,6 +117,8 @@
       function fly(g, from, to, e, lift) { g.setAttribute('transform', 'translate(' + (from[0] + (to[0] - from[0]) * e) + ',' + (from[1] + (to[1] - from[1]) * e - Math.sin(e * Math.PI) * lift) + ')'); }
       function f(ts) {
         if (netStop) return;
+        if (ts-lastFrame<66 || document.hidden) { requestAnimationFrame(f); return; }
+        lastFrame=ts;
         if (!t0) { t0 = ts; pick(); }
         var u = (ts - t0) / D; if (u > 1) { t0 = ts; pick(); u = 0; }
         var bOn = u >= .36, aPay = u >= .78, show = u < .94;
@@ -293,17 +299,24 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    fallback.href=marketing?location.href:selected.backend+(directQuery?'?'+directQuery:'');
    if(marketing)fallback.textContent='다시 연결';
    let peer=null,peerOrigin='',ready=false;
+   const perfStart=performance.now(); let perfHandshake=null;
+   function reportPerf(){
+     const end=performance.now(), round=x=>Math.round(x);
+     const result={version:'17.6.2',mode:selected.mode,wrapperMs:round(perfStart),frameToReadyMs:round(end-perfStart),frameToHandshakeMs:perfHandshake===null?null:round(perfHandshake-perfStart),totalMs:round(end)};
+     console.info('[KEY114 performance]',result);
+     try{sessionStorage.setItem('k114:perf:last',JSON.stringify(result));}catch(_){}
+   }
    window.addEventListener('message',e=>{
      if(!fromApp(e))return;
      const m=e.data;
      if((selected.netAdmin||selected.netDriver||selected.netPublic)&&m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
-       peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
+       if(perfHandshake===null)perfHandshake=performance.now();peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
      }
      if(m==='k114ready'){
        if((selected.netAdmin||selected.netDriver||selected.netPublic)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
-       peer=e.source;peerOrigin=e.origin;ready=true;stopSplash();return;
+       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();}return;
      }
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
      // v16.7.4 home message is a navigation hint only, not proof of authentication.
