@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KEY114 새 방식 시험</title><style>body{margin:0;background:#0f1622;color:#e6ebf3;font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:28px 20px}
+h1{font-size:20px;margin:0 0 6px}p{color:#9fb0cc;margin:0 0 18px}button{display:block;width:100%;padding:16px;margin:10px 0;border-radius:14px;border:1px solid #3a475d;background:#1c2636;color:#e6ebf3;font-size:17px;font-weight:700}
+#on{background:#1d5fd6;border-color:#1d5fd6}#st{margin-top:18px;padding:14px;border-radius:12px;background:#1a2333;font-weight:700;text-align:center}</style></head><body>
+<h1>KEY114 기사 앱 · 새 방식 시험</h1><p>이 휴대폰에서만 바뀌어요. 다른 기사님께는 영향이 없어요.</p>
+<button id="on">새 방식 켜기</button><button id="off">새 방식 끄기 (지금 방식으로)</button><div id="st" role="status"></div>
+<script>function show(){var on=false;try{on=localStorage.getItem('k114:F')==='1'}catch(e){}document.getElementById('st').textContent=on?'지금: 새 방식 켜짐 · 기사 앱을 닫았다 다시 열어 주세요':'지금: 지금 방식';}
+document.getElementById('on').onclick=function(){try{localStorage.setItem('k114:F','1');sessionStorage.removeItem('k114:F:off')}catch(e){}show()};
+document.getElementById('off').onclick=function(){try{localStorage.removeItem('k114:F')}catch(e){}show()};show();</script></body></html>
