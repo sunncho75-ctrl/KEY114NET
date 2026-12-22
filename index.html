@@ -311,13 +311,26 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    /* v17.7.3 시험용 속도 표시: 기사 화면이 뜨면 위쪽에 3초 동안 「빠른 열기 · N초」(초록) 또는 「일반 열기 · N초」(회색)
       · 링크를 연 순간부터 업무 화면 준비까지 이 휴대폰이 잰 시간 · 끄기: config.js에 window.K114_SPEED=false; */
    let fastHit=false;
+   const W0=Date.now()-performance.now();let tSend=0,tHs=0,pf=null;   // v17.8.4 단계별 시간
    function showSpeed(){
      if(window.K114_SPEED===false||!selected.netDriver)return;
-     const sec=(performance.now()/1000).toFixed(1),b=document.createElement('div');
+     /* v17.8.4 단계별 시간: 준비(링크 → 구글에 요청) · 서버(구글 코드가 쓴 시간) · 전송(구글 깨어나기 · 화면 보내기) · 로그인 확인(일반 열기) · 휴대폰(화면 코드 읽고 준비)
+        · 이 휴대폰 시계로 잰 시간 숫자만 · 고객 · 로그인 정보 없음 */
+     const now=Date.now(),sec=x=>(x/1000).toFixed(1),total=now-W0,b=document.createElement('div'),seg=[];
+     try{
+       const sv=pf&&typeof pf.sv==='number'&&pf.sv>=0?pf.sv:null,lg=pf&&typeof pf.lg==='number'&&pf.lg>=0&&!fastHit?pf.lg:0;
+       if(tSend)seg.push(['준비',tSend-W0]);
+       if(tSend&&tHs){const net=Math.max(0,tHs-tSend);if(sv!=null){seg.push(['서버',Math.min(sv,net)]);seg.push(['전송',Math.max(0,net-sv)])}else seg.push(['서버·전송',net]);
+         if(lg)seg.push(['로그인 확인',lg]);seg.push(['휴대폰',Math.max(0,now-tHs-lg)])}
+     }catch(_){}
      b.setAttribute('role','status');
-     b.textContent=(fastHit?'⚡ 빠른 열기 · ':'일반 열기 · ')+sec+'초';
-     b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:600 13px/1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:7px 14px;border-radius:999px;transition:opacity .4s;'+(fastHit?'background:#173d2e;border:1px solid #2f7a57;color:#9be3bf':'background:#26324a;border:1px solid #4a5c7d;color:#b7c6e0');
-     document.body.appendChild(b);setTimeout(()=>{b.style.opacity='0'},3000);setTimeout(()=>b.remove(),3500);
+     const top=document.createElement('div');top.textContent=(fastHit?'⚡ 빠른 열기 · ':'일반 열기 · ')+sec(total)+'초';top.style.cssText='font-weight:700';b.appendChild(top);
+     if(seg.length){const row=document.createElement('div');row.style.cssText='display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:nowrap';
+       const mx=Math.max.apply(null,seg.map(x=>x[1]));
+       seg.forEach(x=>{const c=document.createElement('span');c.textContent=x[0]+' '+sec(x[1]);c.style.cssText='font-size:11px;font-weight:600;padding:3px 6px;border-radius:8px;'+(x[1]===mx&&mx>0?'background:#7a4a12;color:#ffd9a0':'background:rgba(0,0,0,.25)');row.appendChild(c)});
+       b.appendChild(row)}
+     b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:600 13px/1.1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:8px 12px;border-radius:16px;text-align:center;white-space:nowrap;max-width:96vw;transition:opacity .4s;'+(fastHit?'background:#173d2e;border:1px solid #2f7a57;color:#9be3bf':'background:#26324a;border:1px solid #4a5c7d;color:#b7c6e0');
+     document.body.appendChild(b);setTimeout(()=>{b.style.opacity='0'},6000);setTimeout(()=>b.remove(),6500);
    }
    const fastUse=window.K114_FAST!==false&&!fastOff&&selected.netDriver&&['portal','job','ref'].includes(selected.mode)&&fastList.length>0;
    const perfStart=performance.now(); let perfHandshake=null;
@@ -332,7 +345,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      const m=e.data;
      if((selected.netAdmin||selected.netDriver||selected.netPublic)&&m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
-       if(perfHandshake===null)perfHandshake=performance.now();peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
+       if(perfHandshake===null)perfHandshake=performance.now();if(!tHs)tHs=Date.now();peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
      }
      if(m==='k114ready'){
        if((selected.netAdmin||selected.netDriver||selected.netPublic)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
@@ -342,7 +355,8 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
      if(selected.netDriver&&typeof m.k114sess==='string')fastSave(m.k114sess);   // v17.7.2
      if(typeof m.k114sessForget==='string')fastForget(m.k114sessForget);   // v17.7.2
-     if(m.k114fast===1)fastHit=true;   // v17.7.3
+     if(m.k114fast===1)fastHit=true;
+     if(m.k114perf&&typeof m.k114perf==='object')pf={sv:Number(m.k114perf.sv),lg:Number(m.k114perf.lg)};   // v17.8.4 시간 숫자만   // v17.7.3
      // v16.7.4 home message is a navigation hint only, not proof of authentication.
      // Do not save it until the user explicitly chooses the install/home button.
      if(!selected.netPublic&&selected.mode!=='join'&&validHome(m.k114home)){homeCandidate=m.k114home;updateBar();}
@@ -361,15 +375,15 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      const form=document.createElement('form');form.method='POST';form.action=selected.backend;form.target='k114frame';form.style.display='none';
      const add=(k,v)=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;form.appendChild(i);};
      for(const [k,v] of q.entries())add(k,v);add('ss',JSON.stringify(fastList));
-     document.body.appendChild(form);frame.addEventListener('load',()=>form.remove(),{once:true});form.submit();
+     document.body.appendChild(form);frame.addEventListener('load',()=>form.remove(),{once:true});tSend=Date.now();form.submit();
      // v17.7.6 9초에 끊지 않음: 화면이 오는 중이면 끝까지 기다림 (받던 요청을 버리고 처음부터 다시 하던 문제)
      //   · 구글이 오류 화면을 보낸 경우(화면은 다 왔는데 기사 화면 확인 신호가 없음)에만 바로 예전 방식으로 전환
      //   · 25초가 지나도 아무 응답이 없을 때도 예전 방식으로 전환
      let fastDone=false;
-     const fastBack=why=>{if(fastDone||ready||peer)return;fastDone=true;try{sessionStorage.setItem('k114:fast:off','1')}catch(_){}console.info('[KEY114] 한 번에 열기 '+why+' · 예전 방식으로 다시 연결');peer=null;peerOrigin='';frame.src=getUrl;};
+     const fastBack=why=>{if(fastDone||ready||peer)return;fastDone=true;try{sessionStorage.setItem('k114:fast:off','1')}catch(_){}console.info('[KEY114] 한 번에 열기 '+why+' · 예전 방식으로 다시 연결');peer=null;peerOrigin='';tSend=Date.now();tHs=0;frame.src=getUrl;};
      frame.addEventListener('load',()=>{if(!fastDone)setTimeout(()=>fastBack('오류 화면'),4000)},{once:true});
      setTimeout(()=>fastBack('응답 없음'),25000);
-   }else frame.src=getUrl;
+   }else{tSend=Date.now();frame.src=getUrl;}
    setTimeout(()=>{if(!ready)document.getElementById('slow').classList.add('on')},6000);
    setTimeout(()=>{if(!ready){const slow=document.getElementById('slow');slow.textContent='연결이 늦어지고 있어요. 조금 더 기다리거나 다시 연결을 눌러 주세요.';slow.classList.add('on');fallback.hidden=false;}},15000);   // v17.7.6 12초 → 15초 · 「다시 연결」
  }
