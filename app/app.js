@@ -1,4 +1,4 @@
-/* KEY114NET 기사 화면 17.8.12a · net175_index.html에서 만듦 (직접 고치지 말고 GAS 원본을 고친 뒤 다시 만들기) */
+/* KEY114NET 기사 화면 17.8.6a · net175_index.html에서 만듦 (직접 고치지 말고 GAS 원본을 고친 뒤 다시 만들기) */
 
 const VERSION='v17.5.1';
 const $=s=>document.querySelector(s);let root=$('#app'),DEMO=false;
