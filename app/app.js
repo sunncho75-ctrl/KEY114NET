@@ -1,4 +1,4 @@
-/* KEY114NET 기사 화면 17.8.5a · net175_index.html에서 만듦 (직접 고치지 말고 GAS 원본을 고친 뒤 다시 만들기) */
+/* KEY114NET 기사 화면 17.8.6a · net175_index.html에서 만듦 (직접 고치지 말고 GAS 원본을 고친 뒤 다시 만들기) */
 
 const VERSION='v17.5.1';
 const $=s=>document.querySelector(s);let root=$('#app'),DEMO=false;
@@ -544,7 +544,8 @@ async function busy(f){
   finally{foregroundRPC--;root.classList.remove('loader');k114Ready()}
 }
 /* v12.2 첫 화면을 다 그리면 감싸기 페이지에 알림 → 감싸기 페이지의 로딩 화면이 사라짐 (한 번만) */
-function k114Ready(){if(window.k114SplashCheck)window.k114SplashCheck();if(k114Ready.d)return;setTimeout(()=>{if(k114Ready.d||foregroundRPC||root.classList.contains('loader'))return;k114Ready.d=1;try{const sv=parseInt(document.documentElement.dataset.k114v,10);framePost({k114perf:{sv:sv>=0?sv:null,lg:typeof window.K114PL==='number'?window.K114PL:null}});framePost('k114ready')}catch(e){}k114Home()},30)}
+function k114Ready(){if(window.k114SplashCheck)window.k114SplashCheck();if(k114Ready.d)return;setTimeout(()=>{if(k114Ready.d||foregroundRPC||root.classList.contains('loader'))return;k114Ready.d=1;try{const sv=parseInt(document.documentElement.dataset.k114v,10);const KT=window.K114T;let cd=null,jc='';if(KT&&typeof KT.code==='number'&&typeof KT.h0==='number'){cd=Math.max(0,Math.round(KT.code-KT.h0));try{const en=performance.getEntriesByType('resource').find(x=>/\/app\.js/.test(x.name));jc=en?(en.transferSize===0&&en.decodedBodySize>0?'저장본':'새로'):''}catch(_){}}   /* v17.8.6 GitHub 화면: 코드 읽기 시간 · 저장본 여부 */
+  framePost({k114perf:{sv:sv>=0?sv:null,lg:typeof window.K114PL==='number'?window.K114PL:null,cd:cd,jc:jc}});framePost('k114ready')}catch(e){}k114Home()},30)}
 /* v16.4.0 설치형 앱: 감싸기 페이지에 「이 휴대폰의 내 화면」을 알려 줌 → 앱 아이콘으로 열면 문자 링크(j · r)가 아니라 내 기사 전용 화면(d)으로 바로 들어감 · 관리자는 'admin' · 빠른 접수는 'q' */
 /* v16.4.7 푸시 알림: 알림 허용 · 등록은 감싸기 페이지(설치형 앱)가 하고, 받은 등록 정보만 여기서 서버에 저장 (화면 속도에 영향 없음) */
 let pushAsked=0,pushLast='',pushPending='',pushSeq=0,pushSt='',pushPerm='',pushErr='';   /* v16.4.8 pushSt = 감싸기 페이지가 알려 준 이 휴대폰의 알림 상태 (on · off · blocked · app · err · 빈칸=알 수 없음) */
@@ -2263,3 +2264,5 @@ async function openNotice(id){
   if(n.img)call('noticeImg',portalToken,id).then(u=>{const b=$('#nxImg');if(!b)return;b.innerHTML=u?`<img src="${u}" alt="${esc(n.title)}">`:'사진을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'}).catch(()=>{const b=$('#nxImg');if(b)b.textContent='사진을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'});   /* v16.7.4 공지 사진 */
 }
 /* v15.9 관리자 전용 코드(성사가 · 정산 · 설정 · 콜 등록 …)는 admin.html로 나눔 → 관리자 화면에서만 불러옴 (기사 화면이 가벼워짐) */
+
+;try{if(window.K114T)window.K114T.code=performance.now()}catch(e){}
