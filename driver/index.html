@@ -313,7 +313,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    const W0=Date.now()-performance.now();let tSend=0,tHs=0,pf=null;const preCalls=[];   // v17.8.12 화면이 뜨기 전에 끝난 서버 요청 (이름 · 시간만)   // v17.8.4 단계별 시간
    function showSpeed(){
      if(window.K114_SPEED===false||!selected.netDriver)return;   // v17.8.9 기본: 한 줄 띠 3초 · 자세히(단계별): config.js에 window.K114_SPEED=true; · 끄기: false
-     const detail=window.K114_SPEED!=='short';   // v17.8.10 측정 기간: 단계별 칸 기본 표시 (한 줄로: config.js에 window.K114_SPEED='short';)
+     const detail=window.K114_SPEED===true;   // v17.8.16 기본은 한 줄 띠 (단계별 분석: config.js에 window.K114_SPEED=true;)
      /* v17.8.4 단계별 시간: 준비(링크 → 구글에 요청) · 서버(구글 코드가 쓴 시간) · 전송(구글 깨어나기 · 화면 보내기) · 로그인 확인(일반 열기) · 휴대폰(화면 코드 읽고 준비)
         · 이 휴대폰 시계로 잰 시간 숫자만 · 고객 · 로그인 정보 없음 */
      const now=Date.now(),sec=x=>(x/1000).toFixed(1),total=now-W0,b=document.createElement('div'),seg=[];
