@@ -1,19 +1,22 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<!-- v17.7.6 다시 연결 · 빠른 열기 기다림 · v17.7.3 속도 표시 · v17.7.2 기사 화면 한 번에 열기 · v17.6.4: static shell cache, original animation, local timing -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="dns-prefetch" href="//script.googleusercontent.com">
+<link rel="preload" as="script" href="/KEY114NET/config.js?v=1751-live1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>KEY114 기사</title>
+<title>KEY114NET · KEY114 운영 연결</title>
 <meta name="theme-color" content="#0f2a5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="KEY114 기사">
-<meta name="application-name" content="KEY114 기사">
-<link rel="manifest" href="/KEY114NET/driver/manifest-1759.json">
-<script>window.K114_INSTALL_ROLE="driver";</script>
-<link rel="apple-touch-icon" href="/KEY114NET/driver/icon-192.png">
-<link rel="icon" type="image/png" href="/KEY114NET/driver/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="KEY114">
+<link rel="manifest" href="/KEY114NET/manifest.json">
+<script>window.K114_INSTALL_ROLE="quick";</script>
+<link rel="apple-touch-icon" href="/KEY114NET/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/KEY114NET/icon-192.png">
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0f2a5c;color:#f4f6fb;font-family:system-ui,-apple-system,sans-serif}#frame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#0f2a5c;visibility:hidden}#frame.connected{visibility:visible}
 #loading{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0f2a5c;color:#fff;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;transition:opacity .35s}
@@ -277,7 +280,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
 }else{
  status.textContent=(modes[selected.mode]||'화면')+'을 여는 중…';
  if(APP_PATH)updateBar();
- if('serviceWorker' in navigator){const scope=APP_PATH?ROOT+INSTALL_ROLE+'/':ROOT;navigator.serviceWorker.register(scope+'sw.js',{scope}).catch(()=>{});}
+ if('serviceWorker' in navigator&&!APP_PATH){const scope=ROOT;navigator.serviceWorker.register(scope+'sw.js?v=1764',{scope,updateViaCache:'none'}).catch(()=>{});}
  if(selected.mode==='find'&&!new URLSearchParams(location.search).has('find')){
    stopWith('앱 홈을 설정해 주세요.'); setup.hidden=false;
    document.getElementById('openLink').addEventListener('click',()=>{
@@ -312,7 +315,8 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    let fastHit=false;
    const W0=Date.now()-performance.now();let tSend=0,tHs=0,pf=null;   // v17.8.4 단계별 시간
    function showSpeed(){
-     if(window.K114_SPEED!==true||!selected.netDriver)return;   // v17.8.8 속도 띠는 기본 꺼짐 (다시 켜기: config.js에 window.K114_SPEED=true;)
+     if(window.K114_SPEED===false||!selected.netDriver)return;   // v17.8.9 기본: 한 줄 띠 3초 · 자세히(단계별): config.js에 window.K114_SPEED=true; · 끄기: false
+     const detail=window.K114_SPEED!=='short';   // v17.8.10 측정 기간: 단계별 칸 기본 표시 (한 줄로: config.js에 window.K114_SPEED='short';)
      /* v17.8.4 단계별 시간: 준비(링크 → 구글에 요청) · 서버(구글 코드가 쓴 시간) · 전송(구글 깨어나기 · 화면 보내기) · 로그인 확인(일반 열기) · 휴대폰(화면 코드 읽고 준비)
         · 이 휴대폰 시계로 잰 시간 숫자만 · 고객 · 로그인 정보 없음 */
      const now=Date.now(),sec=x=>(x/1000).toFixed(1),total=now-W0,b=document.createElement('div'),seg=[];
@@ -325,25 +329,33 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      }catch(_){}
      b.setAttribute('role','status');
      const top=document.createElement('div');top.textContent=(fMode?'🚀 새 방식 · ':fastHit?'⚡ 빠른 열기 · ':'일반 열기 · ')+sec(total)+'초';top.style.cssText='font-weight:700';b.appendChild(top);
-     if(seg.length){const row=document.createElement('div');row.style.cssText='display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:wrap;white-space:nowrap';
+     if(detail&&seg.length){const row=document.createElement('div');row.style.cssText='display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:wrap;white-space:nowrap';
        const mx=Math.max.apply(null,seg.map(x=>x[1]));
        seg.forEach(x=>{const c=document.createElement('span');c.textContent=x[0]+' '+sec(x[1]);c.style.cssText='font-size:11px;font-weight:600;padding:3px 6px;border-radius:8px;'+(x[1]===mx&&mx>0?'background:#7a4a12;color:#ffd9a0':'background:rgba(0,0,0,.25)');row.appendChild(c)});
        b.appendChild(row)}
      b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:600 13px/1.1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:8px 12px;border-radius:16px;text-align:center;white-space:nowrap;max-width:96vw;transition:opacity .4s;'+(fMode?'background:#172a4d;border:1px solid #3b6fd1;color:#b9d2ff':fastHit?'background:#173d2e;border:1px solid #2f7a57;color:#9be3bf':'background:#26324a;border:1px solid #4a5c7d;color:#b7c6e0');
-     document.body.appendChild(b);setTimeout(()=>{b.style.opacity='0'},6000);setTimeout(()=>b.remove(),6500);
+     if(!detail)b.style.padding='7px 14px',b.style.borderRadius='999px';
+     document.body.appendChild(b);const keep=detail?6000:3000;setTimeout(()=>{b.style.opacity='0'},keep);setTimeout(()=>b.remove(),keep+500);
    }
    const fastUse=window.K114_FAST!==false&&!fastOff&&selected.netDriver&&['portal','job','ref'].includes(selected.mode)&&fastList.length>0;
+   const perfStart=performance.now(); let perfHandshake=null;
+   function reportPerf(){
+     const end=performance.now(), round=x=>Math.round(x);
+     const result={version:'17.6.4',mode:selected.mode,wrapperMs:round(perfStart),frameToReadyMs:round(end-perfStart),frameToHandshakeMs:perfHandshake===null?null:round(perfHandshake-perfStart),totalMs:round(end)};
+     console.info('[KEY114 performance]',result);
+     try{sessionStorage.setItem('k114:perf:last',JSON.stringify(result));}catch(_){}
+   }
    window.addEventListener('message',e=>{
      if(!fromApp(e))return;
      const m=e.data;
      if((selected.netAdmin||selected.netDriver||selected.netPublic)&&m&&typeof m==='object'&&typeof m.k114FrameCheck==='string'&&/^\d+(?:-\d+){3}$/.test(m.k114FrameCheck)){
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
-       if(!tHs)tHs=Date.now();peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
+       if(perfHandshake===null)perfHandshake=performance.now();if(!tHs)tHs=Date.now();peer=e.source;peerOrigin=e.origin;e.source.postMessage({k114FrameAck:m.k114FrameCheck},e.origin);return;
      }
      if(m==='k114ready'){
        if((selected.netAdmin||selected.netDriver||selected.netPublic)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
-       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();showSpeed();}return;
+       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();showSpeed();}return;
      }
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
      if(selected.netDriver&&typeof m.k114sess==='string')fastSave(m.k114sess);   // v17.7.2
