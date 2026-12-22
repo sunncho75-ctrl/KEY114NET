@@ -2,7 +2,7 @@
  · 저장하는 것: 이 폴더의 화면 틀(index.html)과 화면 코드(app.js)뿐 · 둘 다 개인정보 없음
  · 저장 안 하는 것: 주소의 토큰(문서는 주소 뒤를 떼고 저장) · 구글 서버 요청 · 응답(다른 주소라 손대지 않음)
  · 방식: 저장본으로 바로 열고, 뒤에서 새 것을 받아 다음 번에 씀 */
-const C='k114app-17.8.13b',BASE='/KEY114NET/app/';
+const C='k114app-17.8.15a',BASE='/KEY114NET/app/';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('k114app-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

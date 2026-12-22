@@ -1,4 +1,4 @@
-/* KEY114NET 기사 화면 17.8.13b · net175_index.html에서 만듦 (직접 고치지 말고 GAS 원본을 고친 뒤 다시 만들기) */
+/* KEY114NET 기사 화면 17.8.15a · net175_index.html에서 만듦 (직접 고치지 말고 GAS 원본을 고친 뒤 다시 만들기) */
 
 const VERSION='v17.5.1';
 const $=s=>document.querySelector(s);let root=$('#app'),DEMO=false;
@@ -85,7 +85,7 @@ function scGuide(ios){if(ios==null)ios=isIOS();const S=(n,t,d,m)=>`<div class="s
 let BOOT=(()=>{try{const e=document.getElementById('k114boot'),s=e&&e.textContent.trim();return s?JSON.parse(s):null}catch(e){return null}})(),BOOTM=BOOT&&BOOT.more||{};let BOOTCL=Date.now();   /* v12.2 서버가 화면과 함께 보낸 첫 데이터 (한 번씩만 · 1분 안에만 씀) */
 const call=(fn,...a)=>buttonTrack(()=>callCore(fn,...a));
 const callCore=(fn,...a)=>{if(typeof window.admGate==='function'){const g=window.admGate(fn,a);if(g)return g.then(b=>call(fn,...b))}   /* v16.6.0 관리자 앱이 다시 열리는 중이면 로그인이 끝난 뒤에 보냄 */
-  if(!DEMO&&a.length===1&&Date.now()-BOOTCL<60000){let r=null;if(BOOT&&BOOT.fn===fn&&a[0]===BOOT.tok){r=BOOT.data;BOOT=null}else if(fn==='view'&&BOOTM[a[0]]){r=BOOTM[a[0]];delete BOOTM[a[0]]}
+  if(!DEMO&&a.length===1&&Date.now()-BOOTCL<60000){let r=null;if(BOOT&&BOOT.fn===fn&&a[0]===BOOT.tok){r=BOOT.data;BOOT=null}else if(fn==='view'&&BOOTM[a[0]]){r=BOOTM[a[0]];delete BOOTM[a[0]]}else if(fn==='portal'&&BOOTM['portal:'+a[0]]){r=BOOTM['portal:'+a[0]];delete BOOTM['portal:'+a[0]]}   /* v17.8.15 끝난 콜 링크 → 홈 목록도 첫 응답에서 */
   if(r){sbSeen(r,true);if(r.version)checkVersion(r.version);if(r.members>0)setMem(r.members);return Promise.resolve(r)}}return call0(fn,...a)};
 let drvSb=null;   /* v16.6.1 기사 출동 상태: null 모름 · '' 출동가능 · 시각 = 출동불가능 */
 let drvSbT=0,drvSbAt='';   /* 기사가 직접 바꾼 시각 · v16.6.5 서버에서 마지막으로 바뀐 때 */
