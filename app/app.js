@@ -1,4 +1,4 @@
-/* KEY114NET 기사 화면 17.8.6a · net175_index.html에서 만듦 (직접 고치지 말고 GAS 원본을 고친 뒤 다시 만들기) */
+/* KEY114NET 기사 화면 17.8.13a · net175_index.html에서 만듦 (직접 고치지 말고 GAS 원본을 고친 뒤 다시 만들기) */
 
 const VERSION='v17.5.1';
 const $=s=>document.querySelector(s);let root=$('#app'),DEMO=false;
@@ -801,7 +801,7 @@ function engMs(){
   if(ENG.tabOn&&portalToken&&mode!=='admin'){L.push(portalData&&portalData.canWork&&!drvSb?POLL_MS.readyHome:POLL_MS.home);(tabList||[]).forEach(c=>{const v=stageSec(c,c.kind);if(v)L.push(v)})}
   const critical=ENG.callOn&&mode==='ref'&&loaded&&['DISPATCHED','COMPLETED','DEPOSITED'].includes(loaded.status);
   return L.length?Math.max(rtReady()?(critical?3:5):0,Math.min.apply(null,L))*1000:0}
-function engSched(after){clearTimeout(ENG.t);ENG.t=0;if(DEMO||document.hidden||navigator.onLine===false)return;if(mode!=='admin'&&driverSession&&(ENG.callOn||ENG.tabOn))rtEnsure('driver',driverSession,rtDriverWake);const ms=engMs();if(!ms)return;
+function engSched(after){clearTimeout(ENG.t);ENG.t=0;if(DEMO||document.hidden||navigator.onLine===false)return;if(mode!=='admin'&&driverSession&&(ENG.callOn||ENG.tabOn)&&(typeof k114Ready!=='function'||k114Ready.d||document.body.dataset.embed!=='1'))rtEnsure('driver',driverSession,rtDriverWake);   // v17.8.13 실시간 연결은 첫 화면이 뜬 뒤에const ms=engMs();if(!ms)return;
   let w=ms*Math.pow(2,Math.min(ENG.err,4));w=Math.min(w,Math.max(ms,POLL_MS.errMax*1000));w=w*(1+(Math.random()*2-1)*POLL_MS.jitter);   /* 오류 때 늘림 · ±10% */
   ENG.t=setTimeout(engTick,Math.max(500,w-(after||0)))}
 /* 화면으로 돌아오면 바로 한 번 (여러 신호가 한꺼번에 와도 한 번만) */
@@ -927,7 +927,7 @@ async function refreshHistory146(){
 function userTyping(){const a=document.activeElement;return a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)}
 function startTabs(){
   if(tabTimer||!portalToken||mode==='admin')return;
-  refreshTabs(true);
+  if(tabFull&&portalData&&Date.now()-tabFull<20000){ENG.fullD=tabFull;ENG.ds=String(portalData.ws||'')}else refreshTabs(true);   // v17.8.13 방금 받은 홈 자료를 곧바로 또 받지 않음 (첫 화면 늦어지던 겹친 요청)
   tabTimer=1;ENG.tabOn=true;engSched();   /* v16.5.7 콜 화면 확인과 함께 하나의 엔진에서 */
   tabClock=setInterval(()=>document.querySelectorAll('#ctabs [data-dl]').forEach(e=>e.textContent=leftTxt(e.dataset.dl)),1000);
 }

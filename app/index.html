@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-k114m="" data-k114t="" data-k114s="a1fca0489b444082b382f7ab7dedaf7e" data-k114p="https://sunncho75-ctrl.github.io/KEY114NET/" data-k114e="1" data-k114f="" data-k114v="" data-k114app="17.8.6a"><head><meta charset="UTF-8"><script>/* v17.8.5 GitHub 기사 화면 통로 (F안)
+<html lang="ko" data-k114m="" data-k114t="" data-k114s="a1fca0489b444082b382f7ab7dedaf7e" data-k114p="https://sunncho75-ctrl.github.io/KEY114NET/" data-k114e="1" data-k114f="" data-k114v="" data-k114app="17.8.13a"><head><meta charset="UTF-8"><script>/* v17.8.5 GitHub 기사 화면 통로 (F안)
  · 서버 요청(google.script.run)을 구글 「자료만 주는 입구」로 보냄 · 처리 · 인증은 서버에서 지금과 똑같이
  · 자료는 이 휴대폰에 저장하지 않음 · 로그인 정보는 지금처럼 이 휴대폰의 30일 로그인 저장만 씀 */
 (function(){
@@ -15,10 +15,14 @@
     if(f&&typeof f==='object')Object.keys(f).forEach(function(id){var v=f[id],m=typeof v==='string'&&RE.exec(v);if(m){var key='k114driver:'+H.k114s+':'+m[1];if(!localStorage.getItem(key))localStorage.setItem(key,v)}});
   }catch(e){}
   function bad(){if(window.K114F.ok||window.K114F.bad)return;window.K114F.bad=true;try{if(window.top!==window)window.top.postMessage({k114Fbad:1},location.origin)}catch(e){}}
+  /* v17.8.12 요청 이름 · 걸린 시간만 GitHub 껍데기에 알림 (속도 띠용 · 내용 · 토큰 없음) */
+  function told(fn,args,t0){try{if(window.top!==window){var n=fn==='driverRpc'&&args&&typeof args[1]==='string'?args[1]:fn;window.top.postMessage({k114call:{f:String(n).slice(0,30),ms:Math.round(performance.now()-t0)}},location.origin)}}catch(e){}}
   function api(fn,args){
+    var t0=performance.now();
     return fetch(EXEC+'?net175=1&api=1',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args||[]}),credentials:'omit',cache:'no-store',redirect:'follow'})
       .then(function(r){if(!r.ok)throw 0;return r.text()},function(){throw 0})
       .then(function(x){var j=null;try{j=JSON.parse(x)}catch(e){}if(!j||(j.ok!==1&&j.ok!==0))throw 0;window.K114F.ok=true;if(j.ok===1)return j.r;throw new Error(String(j.m||'서버 오류'))})
+      .then(function(r){told(fn,args,t0);return r},function(e){told(fn,args,t0);throw e})
       .catch(function(e){if(e===0){bad();throw new Error('서버 연결을 확인하지 못했습니다.')}throw e});
   }
   function runner(ok,fail){return{withSuccessHandler:function(f){return runner(f,fail)},withFailureHandler:function(f){return runner(ok,f)},withUserObject:function(){return runner(ok,fail)},
@@ -764,7 +768,7 @@ setTimeout(function(){if(window.__k114ok)show('서버가 1분 넘게 응답하�
 <div class="wrap"><main id="app"><div class="card">화면을 준비하고 있습니다...</div></main></div>
 <nav id="bnav" class="bnav hidden"></nav>
 <script>if(window.k114SplashAttach)window.k114SplashAttach();</script>
-<script src="app.js?v=17.8.6a"></script>
+<script src="app.js?v=17.8.13a"></script>
 
 <script>
 /* 주소의 ?j= ?r= ?d= 를 서버가 못 받은 경우를 대비해, 브라우저 주소창에서 한 번 더 확인 */
