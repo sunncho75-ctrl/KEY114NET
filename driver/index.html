@@ -310,7 +310,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
    /* v17.7.3 시험용 속도 표시: 기사 화면이 뜨면 위쪽에 3초 동안 「빠른 열기 · N초」(초록) 또는 「일반 열기 · N초」(회색)
       · 링크를 연 순간부터 업무 화면 준비까지 이 휴대폰이 잰 시간 · 끄기: config.js에 window.K114_SPEED=false; */
    let fastHit=false;
-   const W0=Date.now()-performance.now();let tSend=0,tHs=0,pf=null;const preCalls=[];   // v17.8.12 화면이 뜨기 전에 끝난 서버 요청 (이름 · 시간만)   // v17.8.4 단계별 시간
+   const W0=Date.now()-performance.now();let tSend=0,tHs=0,pf=null;   // v17.8.4 단계별 시간
    function showSpeed(){
      if(window.K114_SPEED===false||!selected.netDriver)return;   // v17.8.9 기본: 한 줄 띠 3초 · 자세히(단계별): config.js에 window.K114_SPEED=true; · 끄기: false
      const detail=window.K114_SPEED!=='short';   // v17.8.10 측정 기간: 단계별 칸 기본 표시 (한 줄로: config.js에 window.K114_SPEED='short';)
@@ -330,7 +330,6 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
        const mx=Math.max.apply(null,seg.map(x=>x[1]));
        seg.forEach(x=>{const c=document.createElement('span');c.textContent=x[0]+' '+sec(x[1]);c.style.cssText='font-size:11px;font-weight:600;padding:3px 6px;border-radius:8px;'+(x[1]===mx&&mx>0?'background:#7a4a12;color:#ffd9a0':'background:rgba(0,0,0,.25)');row.appendChild(c)});
        b.appendChild(row)}
-     if(detail&&preCalls.length){const NM={driverAccess:'로그인',view:'콜 화면',portal:'홈 목록',poll:'변경 확인',watch:'변경 확인',rtDriverTicket:'알림 연결',portalAll:'전체 목록',portalMonth:'월 목록',noticeList:'공지',noticeGet:'공지',profileAreas:'프로필'},r2=document.createElement('div');r2.style.cssText='font-size:11px;font-weight:600;margin-top:6px;white-space:normal;opacity:.9';r2.textContent='요청: '+preCalls.map(x=>(NM[x[0]]||x[0])+' '+sec(x[1])).join(' · ');b.appendChild(r2)}   // v17.8.12
      b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:600 13px/1.1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:8px 12px;border-radius:16px;text-align:center;white-space:nowrap;max-width:96vw;transition:opacity .4s;'+(fMode?'background:#172a4d;border:1px solid #3b6fd1;color:#b9d2ff':fastHit?'background:#173d2e;border:1px solid #2f7a57;color:#9be3bf':'background:#26324a;border:1px solid #4a5c7d;color:#b7c6e0');
      if(!detail)b.style.padding='7px 14px',b.style.borderRadius='999px';
      document.body.appendChild(b);const keep=detail?6000:3000;setTimeout(()=>{b.style.opacity='0'},keep);setTimeout(()=>b.remove(),keep+500);
@@ -352,7 +351,6 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      if(selected.netDriver&&typeof m.k114sess==='string')fastSave(m.k114sess);   // v17.7.2
      if(typeof m.k114sessForget==='string')fastForget(m.k114sessForget);   // v17.7.2
      if(m.k114Fbad===1&&fMode){fBack('자료 통로 오류');return}   // v17.8.5
-     if(m.k114call&&typeof m.k114call==='object'){if(!ready&&preCalls.length<12&&typeof m.k114call.f==='string'&&typeof m.k114call.ms==='number')preCalls.push([m.k114call.f.slice(0,30),Math.max(0,m.k114call.ms)]);return}   // v17.8.12
      if(m.k114fast===1)fastHit=true;
      if(m.k114perf&&typeof m.k114perf==='object'){const x=m.k114perf;pf={sv:typeof x.sv==='number'&&x.sv>=0?x.sv:null,lg:typeof x.lg==='number'&&x.lg>=0?x.lg:null,cd:typeof x.cd==='number'&&x.cd>=0?x.cd:null,jc:x.jc==='저장본'||x.jc==='새로'?x.jc:''}}   // v17.8.4 시간 숫자만   // v17.7.3
      // v16.7.4 home message is a navigation hint only, not proof of authentication.
