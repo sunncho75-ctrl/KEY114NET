@@ -220,6 +220,27 @@ function resolveEntry(input,store={},standalone=false){
 const origin='https://sunncho75-ctrl.github.io';
 const frame=document.getElementById('frame'),loading=document.getElementById('loading'),status=document.getElementById('status'),fallback=document.getElementById('fallback');
 let fMode=false;   // v17.8.5 새 방식(GitHub 기사 화면)으로 연 경우
+/* 작업 사례 음성 입력 (2026-12-29): 관리자 화면이 부탁할 때만 듣고 글자만 돌려줌. 녹음 · 저장 없음. 기사 화면에서는 작동하지 않음 */
+let micRec=null;
+function micRun(m,src,org){
+ const n=m.n,say=(t,v)=>{try{src.postMessage({k114micR:{n,t,v}},org)}catch(_){}};
+ if(!Number.isInteger(n))return;
+ if(m.op==='stop'){if(micRec)try{micRec.stop()}catch(_){}return;}
+ if(m.op!=='start')return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){say('err','unsupported');return;}
+ if(micRec){const o=micRec;micRec=null;o.onresult=o.onerror=o.onend=o.onstart=null;try{o.abort()}catch(_){}}
+ const r=new SR();micRec=r;let last='',tm=0;
+ r.lang='ko-KR';r.interimResults=true;r.maxAlternatives=1;
+ r.continuous=!/Android|iPhone|iPad/i.test(navigator.userAgent);   // 휴대폰은 이어 듣기에서 같은 말이 겹칠 수 있어 한 번씩 들음
+ r.onstart=()=>{say('on');tm=setTimeout(()=>{try{r.stop()}catch(_){}} ,60000);};
+ r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=(t?' ':'')+String(e.results[i][0].transcript||'').trim();t=t.slice(0,300);if(t!==last){last=t;say('text',t);}};
+ r.onerror=e=>{if(e.error!=='aborted')say('err',String(e.error||''));};
+ r.onend=()=>{clearTimeout(tm);if(micRec===r)micRec=null;say('end');};
+ say('ack');
+ try{r.start()}catch(_){micRec=null;say('err','start');}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&micRec)try{micRec.stop()}catch(_){}});
 function fromApp(e){
   if(!e.source||!frame.contentWindow)return false;
   if(fMode&&e.origin===origin&&e.source===frame.contentWindow)return true;   // v17.8.5 같은 주소의 기사 화면 (/KEY114NET/app/)
@@ -359,6 +380,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
        peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();showSpeed();}return;
      }
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
+     if(m.k114mic&&typeof m.k114mic==='object'){if(selected.netAdmin)micRun(m.k114mic,e.source,e.origin);return}   // 작업 사례 음성 입력
      if(selected.netDriver&&typeof m.k114sess==='string')fastSave(m.k114sess);   // v17.7.2
      if(typeof m.k114sessForget==='string')fastForget(m.k114sessForget);   // v17.7.2
      if(m.k114Fbad===1&&fMode){fBack('자료 통로 오류');return}   // v17.8.5
